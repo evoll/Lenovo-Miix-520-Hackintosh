@@ -2,7 +2,7 @@
 
 **Статус: исследование / pre-alpha. Загрузочная EFI ещё не собрана и не проверена.**
 
-Проект подготовки воспроизводимой OpenCore EFI для Lenovo Miix 520-12IKB: Intel Core i7-8550U, UHD Graphics 620, 16 ГБ ОЗУ; установленные пользователем Intel BE200 (Wi-Fi/Bluetooth) и Fibocom L860-GL (LTE).
+Проект подготовки воспроизводимой OpenCore EFI для Lenovo Miix 520-12IKB: Intel Core i7-8550U, UHD Graphics 620, 16 ГБ ОЗУ; установленные пользователем Intel BE200 (Wi-Fi/Bluetooth) и Fibocom L850-GL (LTE).
 
 Цель — максимально нативное взаимодействие с macOS и минимум обоснованных патчей. Поддержка оборудования пока **не подтверждена тестированием**.
 
@@ -10,7 +10,7 @@
 1. Безопасная загрузка macOS 15 Sequoia, ACPI, iGPU, аудио и питание.
 2. Сенсорный экран, стилус, клавиатура, тачпад и сон.
 3. Intel BE200 с системным меню Wi-Fi и интеграцией Bluetooth.
-4. Исследование Fibocom L860-GL: PCIe/USB, LTE и GNSS.
+4. Исследование Fibocom L850-GL: PCIe/USB, LTE и GNSS.
 5. Версионируемые Release/Debug сборки с автоматической проверкой.
 
 Смотрите [матрицу совместимости](COMPATIBILITY.md), [план](ROADMAP.md) и [источники](docs/SOURCES.md).
