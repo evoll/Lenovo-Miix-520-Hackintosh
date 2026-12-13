@@ -1,0 +1,15 @@
+name: Validate project
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate metadata and documentation
+        run: |
+          python3 scripts/validate_project.py
