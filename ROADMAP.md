@@ -19,7 +19,7 @@
 
 ## 0.4.0 — Radios and connectivity
 - [ ] Test BE200 Sequoia-specific AirportItlwm and Bluetooth drivers.
-- [ ] Research L860-GL interface mode; test LTE without untrusted firmware changes.
+- [ ] Research L850-GL interface mode; test LTE without untrusted firmware changes.
 - [ ] Investigate GNSS, AirDrop and continuity limitations.
 
 ## 1.0.0 — Stable hardware-verified release
