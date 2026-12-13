@@ -1,0 +1,30 @@
+# Roadmap
+
+## 0.1.0 — Discovery and build foundation
+- [x] Establish repository and hardware inventory.
+- [x] Add source links and unverified compatibility matrix.
+- [ ] Obtain actual BIOS version, PCI/USB IDs, SSD model, ACPI dumps.
+- [ ] Audit existing Lenovo Miix 520 OpenCore EFI provenance and patches.
+- [ ] Build minimal Sequoia recovery EFI from official OpenCore release.
+- [ ] Validate config with matching `ocvalidate` and perform cold-boot tests.
+
+## 0.2.0 — Core system
+- [ ] Internal 1920×1200 panel and iGPU Metal hardware acceleration.
+- [ ] Audio, microphone, backlight controls, battery readout.
+- [ ] Exact USB port map, SSD behavior, CPU power management.
+
+## 0.3.0 — Tablet experience
+- [ ] Detachable keyboard / trackpad, I2C multi-touch and pen.
+- [ ] Power button, lid state, hotplug and sleep/resume.
+
+## 0.4.0 — Radios and connectivity
+- [ ] Test BE200 Sequoia-specific AirportItlwm and Bluetooth drivers.
+- [ ] Research L860-GL interface mode; test LTE without untrusted firmware changes.
+- [ ] Investigate GNSS, AirDrop and continuity limitations.
+
+## 1.0.0 — Stable hardware-verified release
+- [ ] Multiple full cold boots and sustained operation.
+- [ ] Baseline battery/sleep measurements, OTA and recovery tests.
+- [ ] Diagnostics, changelog, hashes and reproducible release builds.
+
+Versions mark milestones **after tests**, not assumed functional status.
