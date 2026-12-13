@@ -1,0 +1,13 @@
+# Sensitive machine identifiers, device inventories and firmware dumps
+**/SMBIOS-private.*
+**/serials.*
+**/IMEI*
+**/EDID-private.*
+hardware-private/
+diagnostics-private/
+ACPI/Original/
+EFI/
+dist/
+*.log
+.DS_Store
+__pycache__/
