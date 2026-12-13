@@ -12,8 +12,8 @@
 | Audio | Codec TBD (ALC298 candidate) | Unverified | Confirm codec ID and layout before setting AppleALC. |
 | Wi-Fi | Intel BE200 | Experimental | Research [Eric-AirportItlwm](https://github.com/Ersiter/Eric-AirportItlwm); match Sequoia version exactly. |
 | Bluetooth | Intel BE200 | Experimental | Verify chipset USB ID and compatible IntelBluetoothFirmware/BlueToolFixup versions. |
-| WWAN | Fibocom L860-GL | Experimental | Investigate [FibocomModem](https://github.com/karnadii/FibocomModem), interface mode and FCC unlock; do not flash firmware casually. |
-| GNSS | Via L860-GL | Unknown | Requires functional modem transport and location service integration. |
+| WWAN | Fibocom L850-GL | Experimental | Investigate [FibocomModem](https://github.com/karnadii/FibocomModem), interface mode and FCC unlock; do not flash firmware casually. |
+| GNSS | Via L850-GL | Unknown | Requires functional modem transport and location service integration. |
 | Touch | HID/I2C variant TBD | Unverified | Original ACPI and controller IDs required. |
 | Pen | Active pen digitizer | Unverified | Pressure and buttons require separate tests. |
 | Keyboard & trackpad | Detachable cover | Unverified | Confirm bus/interface and hot plugging. |
