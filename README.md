@@ -2,14 +2,14 @@
 
 > **Status: research / pre-alpha. No bootable EFI has been validated or released.**
 
-OpenCore-based macOS Sequoia research and reproducible EFI build project for the **Lenovo Miix 520-12IKB** (Core i7-8550U, Intel UHD Graphics 620, 16 GB RAM) with aftermarket **Intel BE200** Wi-Fi/Bluetooth and **Fibocom L860-GL** LTE. Aim: use native macOS services where feasible, with minimal documented hardware patches.
+OpenCore-based macOS Sequoia research and reproducible EFI build project for the **Lenovo Miix 520-12IKB** (Core i7-8550U, Intel UHD Graphics 620, 16 GB RAM) with aftermarket **Intel BE200** Wi-Fi/Bluetooth and **Fibocom L850-GL** LTE. Aim: use native macOS services where feasible, with minimal documented hardware patches.
 
 ## Priorities
 
 1. Safe boot and hardware-specific ACPI / graphics / audio / power management.
 2. Touchscreen, detachable keyboard, trackpad, active pen and sleep/wake.
 3. Native macOS Wi-Fi UI using a compatible Intel BE200 driver, and Bluetooth integration.
-4. Investigate L860-GL USB/PCIe mode, LTE connectivity and GNSS; avoid promising unverified functionality.
+4. Investigate L850-GL USB/PCIe mode, LTE connectivity and GNSS; avoid promising unverified functionality.
 5. Maintain bilingual documentation, independently validated EFI artifacts and reproducible builds.
 
 ## Compatibility
