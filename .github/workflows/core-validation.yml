@@ -51,6 +51,46 @@ jobs:
           python3 scripts/build_core.py "$src" "$RUNNER_TEMP/core"
           "$validator" "$RUNNER_TEMP/core/OC/config.plist" > "$RUNNER_TEMP/validation.log" 2>&1 || { echo 'ocvalidate failed for the pinned public OCBoot baseline candidate:'; cat "$RUNNER_TEMP/validation.log"; exit 1; }
           echo 'Static audit and matching ocvalidate passed; hardware testing pending.'
+
+          mkdir -p "$RUNNER_TEMP/hardware/OC"
+          python3 - "$RUNNER_TEMP/hardware/OC/config.plist" <<'PY'
+          import pathlib, plistlib, sys
+          gpu = "PciRoot(0x0)/Pci(0x2,0x0)"
+          audio = "PciRoot(0x0)/Pci(0x1f,0x3)"
+          config = {
+              "PlatformInfo": {"Generic": {
+                  "SystemProductName": "MacBookPro15,2",
+                  "SystemSerialNumber": "SYNTHETIC-NOT-REAL",
+                  "MLB": "SYNTHETIC-NOT-REAL",
+                  "ROM": bytes.fromhex("010203040506"),
+                  "SystemUUID": "00000000-0000-0000-0000-000000000001",
+                  "SpoofVendor": True,
+              }},
+              "DeviceProperties": {"Add": {
+                  gpu: {
+                      "AAPL,ig-platform-id": bytes.fromhex("0000C087"),
+                      "device-id": bytes.fromhex("16590000"),
+                      "framebuffer-fbmem": bytes.fromhex("00009000"),
+                      "framebuffer-stolenmem": bytes.fromhex("00003001"),
+                      "framebuffer-patch-enable": bytes.fromhex("01000000"),
+                      "framebuffer-con1-alldata": bytes.fromhex("010509000008000087010000"),
+                      "framebuffer-con2-alldata": "<02040a00 00080000 87010000>",
+                  },
+                  audio: {"layout-id": bytes.fromhex("03000000")},
+              }},
+              "NVRAM": {"Add": {
+                  "7C436110-AB2A-4BBB-A880-FE41995C9F82": {
+                      "boot-args": "alcid=3 -vi2c-force-polling igfxonln=1 igfxagdc=0 -wegnoegpu"
+                  }
+              }},
+              "ACPI": {"Add": [{"Path": "OWNER-ONLY.aml", "Enabled": True}]},
+              "Kernel": {"Add": [{"BundlePath": "OwnerOnly.kext", "Enabled": True}]},
+          }
+          pathlib.Path(sys.argv[1]).write_bytes(plistlib.dumps(config))
+          PY
+          python3 scripts/merge_miix_hardware.py "$RUNNER_TEMP/hardware" "$src" "$RUNNER_TEMP/merged"
+          "$validator" "$RUNNER_TEMP/merged/OC/config.plist" > "$RUNNER_TEMP/merged-validation.log" 2>&1 || { echo 'ocvalidate failed for selective hardware merge:'; cat "$RUNNER_TEMP/merged-validation.log"; exit 1; }
+          echo 'Selective owner hardware merge passed static audit and matching ocvalidate; private SMBIOS not copied.'
       - name: Remove private candidate
         if: always()
-        run: rm -rf "$RUNNER_TEMP/core" "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/baseline.7z" "$RUNNER_TEMP/validation.log" "$RUNNER_TEMP/archive-test.log" "$RUNNER_TEMP/extract.log"
+        run: rm -rf "$RUNNER_TEMP/core" "$RUNNER_TEMP/merged" "$RUNNER_TEMP/hardware" "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/baseline.7z" "$RUNNER_TEMP/validation.log" "$RUNNER_TEMP/merged-validation.log" "$RUNNER_TEMP/archive-test.log" "$RUNNER_TEMP/extract.log"
