@@ -169,6 +169,19 @@ jobs:
           path: ${{ runner.temp }}/ocboot-acpi-dsl/
           if-no-files-found: error
           retention-days: 7
+      - name: Package public OCBoot EFI baseline for private local merge
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ocboot/models/Lenovo-Miix-520-12IKB"
+          zip -qr "$RUNNER_TEMP/ocboot-miix520-efi.zip" EFI
+          sha256sum "$RUNNER_TEMP/ocboot-miix520-efi.zip"
+      - name: Archive public OCBoot EFI baseline
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-ocboot-miix520-efi
+          path: ${{ runner.temp }}/ocboot-miix520-efi.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Check Python scripts and unit tests
         run: |
           python3 -m compileall -q scripts tests
