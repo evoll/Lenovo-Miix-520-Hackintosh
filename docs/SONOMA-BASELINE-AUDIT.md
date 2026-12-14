@@ -62,6 +62,17 @@ The project static audit of the unmodified archive found exactly three findings:
 
 All enabled ACPI and UEFI driver paths, active kext Info.plists, and active kext executables referenced by the config were present. No duplicate active kext bundle identifiers were found. After applying the candidate-only Data normalization and dependency ordering, the equivalent local static audit returned zero findings. This does not substitute for matching `ocvalidate` against the migrated owner config.
 
+### Private local candidate reproduction
+
+The candidate builder was rerun against the materialized owner ZIP (not the public OCBoot archive) with `--sort-kexts`. The output candidate passed the project's static audit with **0 findings**. The source archive remained unchanged.
+
+The candidate diff was limited to:
+- four experimental radio entries disabled: `AirportItlwm.kext`, `IntelBluetoothFirmware.kext`, `IntelBTPatcher.kext`, `BlueToolFixup.kext`;
+- `framebuffer-con2-alldata` converted from the original hex string to plist Data, preserving the exact 12 bytes `02040a000008000087010000`;
+- enabled `Kernel/Add` entries reordered dependency-first, including the two nested VoodooI2C plugins before `VoodooI2C.kext`.
+
+The candidate's OpenCore binaries, ACPI entries, UEFI entries, graphics platform/device IDs, other framebuffer bytes and PlatformInfo/SMBIOS values were preserved byte-for-byte/value-for-value. Because the candidate retains the owner's SMBIOS identity and original OpenCore binaries, it remains private and is **not** a Sequoia-ready or boot-tested EFI. No EFI was installed on hardware.
+
 ## Comparison with upstream Miix 520 work
 
 Two upstream references were checked against this archive:
