@@ -1,0 +1,48 @@
+name: Sequoia core validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/core-validation.yml'
+      - 'scripts/**'
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+      - name: Fetch and test public baseline
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/baseline.7z" https://github.com/ocboot/Lenovo-MIIX-Hackintosh-EFI/releases/download/latest/Lenovo-Miix-520-12IKB-EFI.7z
+          sha256sum "$RUNNER_TEMP/baseline.7z"
+          7z t "$RUNNER_TEMP/baseline.7z" > "$RUNNER_TEMP/archive-test.log"
+          7z x -y "-o$RUNNER_TEMP/baseline" "$RUNNER_TEMP/baseline.7z" > "$RUNNER_TEMP/extract.log"
+      - name: Build and validate candidate
+        run: |
+          set -euo pipefail
+          mapfile -t configs < <(find "$RUNNER_TEMP/baseline" -type f -path '*/EFI/OC/config.plist')
+          test "${#configs[@]}" -eq 1
+          src="$(dirname "$(dirname "${configs[0]}")")"
+          test -f "$src/OC/OpenCore.efi"
+          test -f "$src/BOOT/BOOTx64.efi"
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/oc.zip" https://github.com/acidanthera/OpenCorePkg/releases/download/1.0.8/OpenCore-1.0.8-RELEASE.zip
+          unzip -q "$RUNNER_TEMP/oc.zip" -d "$RUNNER_TEMP/oc"
+          validator=$(find "$RUNNER_TEMP/oc" -type f -name ocvalidate.linux -print -quit)
+          test -n "$validator"
+          chmod +x "$validator"
+          official=$(find "$RUNNER_TEMP/oc" -type f -path '*/X64/EFI/OC/OpenCore.efi' -print -quit)
+          test -n "$official"
+          cmp -s "$official" "$src/OC/OpenCore.efi" || { echo 'Baseline OpenCore differs from pinned release'; exit 1; }
+          python3 scripts/build_core.py "$src" "$RUNNER_TEMP/core"
+          "$validator" "$RUNNER_TEMP/core/OC/config.plist" > "$RUNNER_TEMP/validation.log" 2>&1 || { echo 'ocvalidate failed; private config not printed'; exit 1; }
+          echo 'Static audit and matching ocvalidate passed; hardware testing pending.'
+      - name: Remove private candidate
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/core" "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/baseline.7z" "$RUNNER_TEMP/validation.log" "$RUNNER_TEMP/archive-test.log" "$RUNNER_TEMP/extract.log"
