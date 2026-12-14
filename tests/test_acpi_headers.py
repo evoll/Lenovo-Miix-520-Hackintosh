@@ -28,7 +28,7 @@ class AcpiHeaderTests(unittest.TestCase):
     def test_valid_table_header_and_checksum(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "SSDT-TEST.aml"
-            original = make_table(oem="EVOLL\\0", table="TEST\\0\\0\\0\\0")
+            original = make_table(oem="EVOLL\0", table="TEST\0\0\0\0")
             path.write_bytes(original)
             result = parse_table(path)
             self.assertTrue(result["valid"], result["errors"])
