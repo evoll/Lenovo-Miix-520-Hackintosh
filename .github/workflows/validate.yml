@@ -13,3 +13,4 @@ jobs:
       - name: Validate metadata and documentation
         run: |
           python3 scripts/validate_project.py
+          python3 -m unittest discover -s tests -v
