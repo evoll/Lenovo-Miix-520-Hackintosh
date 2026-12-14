@@ -23,7 +23,7 @@ cd ~/miix520-acpi-dump
 sudo acpidump -b
 ```
 
-`acpidump -b` commonly produces `.dat` files such as `dsdt.dat` and `ssdt*.dat`. The inventory tools accept both `.dat` and `.aml` extensions; do not rename or modify the original captures.
+`acpidump -b` commonly produces `.dat` files such as `dsdt.dat` and `ssdt*.dat`. `acpi_headers.py` checks all standard ACPI tables in `.dat`/`.aml` files and handles FACS separately (FACS has no checksum field). `acpi_inventory.py` selects only DSDT and SSDT signatures for iASL decompilation, ignoring FADT/APIC/HPET/FACS and other table types. Do not rename or modify the original captures.
 
 
 Before decompilation, the offline header utility can check table signatures, declared lengths, checksums, duplicate table identities and SHA-256 fingerprints without interpreting AML:
