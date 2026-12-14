@@ -86,29 +86,15 @@ The two upstream configs disagree on whether `MIIX520_FPNT.aml` should be enable
 
 ### Graphics profile and OCBoot baseline divergence
 
-The supplied config sets `AAPL,ig-platform-id` to `0000C087` and `device-id` to `16590000`. The current Dortania Clover laptop guide lists `0000C087` for UHD 620 and recommends `87C00000` as its device-id value, while the older legacy laptop guide lists `16590000` as a recommended UHD 620 device-id with the same platform-id. The supplied profile therefore matches the legacy device-id choice, not the current guide's device-id recommendation. Do not silently change this pair: retain both values in the private candidate until the actual iGPU PCI ID, BIOS DVMT allocation, connector mapping and boot behavior are checked.
+The owner's graphics pair is:
+- `AAPL,ig-platform-id = 0000C087`;
+- `device-id = 16590000`.
 
-The pinned OCBoot Miix 520 baseline uses `AAPL,ig-platform-id=00001659` and `device-id=16590000`. Its published hardware is i5-8250U, 8 GB, BIOS 6NCN39WW, WDC SN520 and Broadcom BCM94352HMB; its touchscreen could not be verified because the test unit had a damaged display flex cable. That differs from this project's recorded i7-8550U / 16 GB / Intel BE200 target. The OCBoot profile is useful as a clean Sequoia/OpenCore 1.0.8 core, but its graphics, USB map, Wi-Fi and ACPI must not replace the owner's device-specific settings without evidence.
+This pair **matches the current official Dortania OpenCore laptop guide for Kaby Lake-R UHD 620**: it lists `0000C087` as the recommended platform ID for Kaby Lake-R UHD 620 and `16590000` as the device-ID spoof. The owner's pair is therefore not a graphics-ID error. A separate Clover laptop guide currently lists `87C00000` as another UHD 620 device-ID value; that is not the OpenCore guide we use as the primary reference, and should not override the known working source config.
 
-### OpenCore ACPI patch scope — important risk found
+The pinned OCBoot Miix 520 baseline uses `AAPL,ig-platform-id=00001659` and `device-id=16590000`, a different HD 620 framebuffer profile. Its published hardware is i5-8250U, 8 GB, BIOS 6NCN39WW, WDC SN520 and Broadcom BCM94352HMB; its touchscreen could not be verified because the test unit had a damaged display flex cable. That differs from this project's recorded i7-8550U / 16 GB / Intel BE200 target. The OCBoot profile is useful as a clean Sequoia/OpenCore 1.0.8 core, but its graphics, USB map, Wi-Fi and ACPI must not replace the owner's device-specific settings without evidence.
 
-The owner config's active patch entries were rechecked against the official OpenCore 1.0.8 configuration schema. OpenCore processes ACPI patches before it adds the configured SSDTs. Zero-filled `TableSignature` and `OemTableId` fields are wildcard matches; `Count=0` means patch every occurrence found. The empty `Base` field supplies no namespace-path restriction. See the official [OpenCore Configuration reference](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.tex).
-
-Consequently, the active Sonoma patches are not as narrowly scoped as their comments suggest:
-
-| Patch | Actual configured scope | Review required |
-|---|---|---|
-| Battery method byte replacement | No table signature/OEM/path restriction; all matching occurrences in firmware tables | Identify exact target method and number of matches in the actual DSDT/SSDT set |
-| TIMR IRQ 0 | Zero signature/OEM wildcards; `Count=0` | Confirm exact table and resource descriptor before applying |
-| RTC IRQ 8 | Zero signature/OEM wildcards; `Count=0` | Confirm exact table and resource descriptor before applying |
-| HPET `_CRS` → `XCRS` | Zero signature/OEM wildcards; `Count=0`; not restricted to HPET by config | High priority: could rename matching resource methods outside HPET |
-| `_OSI` → `XOSI` | Global wildcard rename over firmware tables; `Count=0` | Intentional OSI proxy pattern, but inspect all firmware references and the XOSI SSDT together |
-| GPRW → XPRW | Zero signature/OEM wildcards; `Count=1` | Confirm which firmware table's first matching method is changed |
-
-OpenCore applies these patches to the firmware ACPI tables before loading the seven added SSDTs. This ordering is important: the GPRW patch can rename the firmware method that `SSDT-GPRW.aml` then calls, while the added `SSDT-GPRW.aml` itself is not the patch target. Likewise, the `XOSI` SSDT is added after the firmware `_OSI` rename, avoiding an assumption that its own `XOSI` method body is also rewritten.
-
-**Do not carry these six patches into the Sequoia EFI unchanged.** Obtain a fresh DSDT and all firmware SSDTs from the exact BIOS, map each byte pattern to its table and namespace path, then narrow the patch fields (TableSignature/OemTableId/Base/Count) or replace the patch with a targeted SSDT where possible. The known-booting Sonoma result does not prove that the same broad patches are safe on a different BIOS or OpenCore version.
-
+The owner's custom connector properties still need validation against the actual panel and external display wiring. The malformed connector-2 property has been corrected to plist Data in the private candidate, preserving its original 12 bytes; do not change connector routing until the physical port map is confirmed.
 ## Exact AML provenance comparison
 
 The seven AML binaries from the owner's ZIP were compared byte-for-byte with the seven same-named AML files in the public `louniss/lenovo-miix-520-ventura` repository. The comparison used Git's canonical blob SHA-1 calculation (`SHA1("blob " + byte_length + NUL + file_bytes)`), not filenames or ACPI header fields alone. **All seven Git blob IDs match exactly**:
