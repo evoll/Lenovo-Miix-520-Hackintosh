@@ -49,7 +49,7 @@ jobs:
           test -n "$official"
           cmp -s "$official" "$src/OC/OpenCore.efi" || { echo 'Baseline OpenCore differs from pinned release'; exit 1; }
           python3 scripts/build_core.py "$src" "$RUNNER_TEMP/core"
-          "$validator" "$RUNNER_TEMP/core/OC/config.plist" > "$RUNNER_TEMP/validation.log" 2>&1 || { echo 'ocvalidate failed; private config not printed'; exit 1; }
+          "$validator" "$RUNNER_TEMP/core/OC/config.plist" > "$RUNNER_TEMP/validation.log" 2>&1 || { echo 'ocvalidate failed for the pinned public OCBoot baseline candidate:'; cat "$RUNNER_TEMP/validation.log"; exit 1; }
           echo 'Static audit and matching ocvalidate passed; hardware testing pending.'
       - name: Remove private candidate
         if: always()
