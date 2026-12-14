@@ -6,6 +6,9 @@ The following sources are **leads**, not proof of compatibility with this device
 - Ventura-era Miix 520 derivative and 2023 hardware notes: https://github.com/louniss/lenovo-miix-520-ventura
 - Ventura-era derivative: https://github.com/louniss/lenovo-miix-520-ventura
 - OpenCore documentation: https://dortania.github.io/OpenCore-Install-Guide/
+- UHD 620 framebuffer/property reference (current Dortania laptop guide): https://github.com/dortania/clover-laptop-guide/blob/master/prepare-install-macos/display-configuration.md
+- UHD 620 reference (legacy Dortania laptop guide): https://github.com/dortania/vanilla-laptop-guide-legacy/blob/master/OpenCore/config-laptop.plist/kaby-lake.md
+- OCBoot Miix 520 baseline profile and hardware limitations: https://ocboot.com/lenovo-miix-520-12ikb-hackintosh-efi/
 - OpenCore releases: https://github.com/acidanthera/OpenCorePkg/releases
 - BE200 driver investigation: https://github.com/Ersiter/Eric-AirportItlwm (choose a release specifically compiled for macOS 15.2–15.3 versus 15.4+ as applicable).
 - WWAN experimental macOS driver: https://github.com/karnadii/FibocomModem
