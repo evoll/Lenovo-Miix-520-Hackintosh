@@ -10,9 +10,9 @@
 | Display | 12.2-inch 1920×1200 | Unverified | Confirm EDID, connector and backlight. |
 | Storage | NVMe, model TBD | Unverified | Check SSD firmware and IONVMeFamily. |
 | Audio | Codec TBD (ALC298 candidate) | Unverified | Confirm codec ID and layout before setting AppleALC. |
-| Wi-Fi | Intel BE200 | Experimental | Research [Eric-AirportItlwm](https://github.com/Ersiter/Eric-AirportItlwm); match Sequoia version exactly. |
-| Bluetooth | Intel BE200 | Experimental | Verify chipset USB ID and compatible IntelBluetoothFirmware/BlueToolFixup versions. |
-| WWAN | Fibocom L850-GL | Experimental | Investigate [FibocomModem](https://github.com/karnadii/FibocomModem), interface mode and FCC unlock; do not flash firmware casually. |
+| Wi-Fi | Intel BE200 | Driver candidate identified; not tested on device | [Eric-AirportItlwm](https://github.com/Ersiter/Eric-AirportItlwm) explicitly lists BE200 PCI ID 8086:272B and Sequoia 15.2+ builds. Actual card ID/revision and on-device test required. |
+| Bluetooth | Intel BE200 | Driver candidate identified; not tested on device | IntelBluetoothFirmware v2.4.0 release notes list BE200/BE202; identify USB function/port and test Apple Bluetooth stack behavior. |
+| WWAN | Fibocom L850-GL | Experimental; Sequoia unverified | Upstream [FibocomModem](https://github.com/karnadii/FibocomModem) documents USB ACM/NCM or MBIM+ACM and matching IDs 8087:095A / 2CB7:0007, bcdDevice 0x0333. Must verify actual device IDs and end-to-end LTE. |
 | GNSS | Via L850-GL | Unknown | Requires functional modem transport and location service integration. |
 | Touch | HID/I2C variant TBD | Unverified | Original ACPI and controller IDs required. |
 | Pen | Active pen digitizer | Unverified | Pressure and buttons require separate tests. |
