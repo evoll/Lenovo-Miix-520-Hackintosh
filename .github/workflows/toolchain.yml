@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/toolchain.yml'
-      - 'scripts/**'
+      - 'scripts/**', 'tests/**'
 permissions:
   contents: read
 jobs:
@@ -27,5 +27,7 @@ jobs:
           test -n "$validator"
           chmod +x "$validator"
           "$validator" /tmp/oc/Docs/Sample.plist
-      - name: Check Python scripts
-        run: python3 -m compileall -q scripts
+      - name: Check Python scripts and unit tests
+        run: |
+          python3 -m compileall -q scripts tests
+          python3 -m unittest discover -s tests -v
