@@ -41,6 +41,15 @@ This is a version and migration review, not an instruction to replace every kext
 
 The source config also includes other inactive kext entries; this table lists the active entries and their nested plugins.
 
+### Custom VirtualSMC plugin provenance
+
+The supplied EFI's `SMCBatteryManager.kext`, `SMCLightSensor.kext` and `SMCSuperIO.kext` do **not** use the standard Acidanthera bundle identifiers:
+- `ru.usrsse2.SMCBatteryManager`;
+- `ru.usrsse2.SMCLightSensor`;
+- `ru.joedm.SMCSuperIO`.
+
+These are custom/forked plugin identities bundled alongside the standard `as.vit9696.VirtualSMC`. Their version numbers cannot be compared directly with the plugins shipped in the official VirtualSMC 1.3.8 archive. Do not mix individual SMC plugins from different distributions. Compare their source, dependencies and EC/ALS behavior, then migrate the complete SMC family as one tested unit.
+
 ## Current official release candidates
 
 The following stable releases were checked through the upstream GitHub Releases APIs:
