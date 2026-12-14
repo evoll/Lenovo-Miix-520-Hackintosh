@@ -13,7 +13,12 @@ BINARY_DEVICE_PROPERTIES = {
 
 
 def version(s):
-    return tuple(int(x) for x in s.split(".")) if s else ()
+    if not s:
+        return ()
+    parts = tuple(int(x) for x in s.split("."))
+    if len(parts) > 3 or any(x < 0 for x in parts):
+        raise ValueError(f"Invalid Darwin version: {s}")
+    return parts + (0,) * (3 - len(parts))
 
 
 def active(entry, target):
