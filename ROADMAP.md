@@ -4,6 +4,7 @@
 - [x] Establish repository and hardware inventory.
 - [x] Add source links and unverified compatibility matrix.
 - [ ] Obtain actual BIOS version, PCI/USB IDs, SSD model, ACPI dumps.
+- [x] Inspect the owner-provided Sonoma EFI archive locally and publish a sanitized audit; retain all unique identifiers privately.
 - [x] Add private AML inventory/decompilation utility and documented ACPI review procedure.
 - [ ] Audit existing Lenovo Miix 520 OpenCore EFI provenance and patches.
 - [x] Build an ephemeral Sequoia Core candidate from the pinned OCBoot baseline; matching OpenCore 1.0.8 ocvalidate passes in CI.
