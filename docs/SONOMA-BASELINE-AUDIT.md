@@ -163,6 +163,16 @@ The decompiled source confirms:
 
 The toolchain workflow has now been updated to retain the decompiled DSL as a short-lived CI artifact from the public upstream repository for detailed review. No owner-specific AML, DSDT, SMBIOS or private archive is uploaded to GitHub.
 
+### ACPICA namespace-load result
+
+The CI diagnostic loaded the seven public SSDTs together with ACPICA `acpiexec` in namespace-only mode, without the owner's OEM DSDT. It reported:
+- `AE_ALREADY_EXISTS` for `\\_SB.ALS0`;
+- `AE_ALREADY_EXISTS` for `\\_SB.USBX`.
+
+The other `AE_NOT_FOUND` messages are expected in this incomplete test because the OEM DSDT and firmware namespace objects are absent. They cannot be used to judge I2C, EC, GPIO or wake compatibility. After omitting only the two standalone `SSDT-ALS0.aml` and `SSDT-USBX.aml` tables, the workflow's follow-up test reports no `AE_ALREADY_EXISTS` namespace collisions. This demonstrates that those two entries are redundant in the exact reviewed seven-table set, but the complete DSDT+SSDT load test remains pending.
+
+The candidate builder now has an explicit `--deduplicate-olarila-acpi` option. It checks SHA-256 against the three reviewed AML binaries before disabling only the standalone ALS0 and USBX entries; it fails closed if any file differs. This is opt-in and does not alter the source EFI. Do not enable the option for a different Olarila/SSDT revision without repeating the binary and namespace review.
+
 ## Reproducing the private candidate check
 
 On a local machine with Python 3:
