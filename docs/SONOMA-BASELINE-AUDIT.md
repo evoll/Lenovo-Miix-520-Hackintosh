@@ -1,0 +1,67 @@
+# Sonoma EFI baseline audit
+
+## Source handling
+
+The owner-provided archive `EFI_Miix520_Sonoma144_Work_26102024.zip` was inspected locally. ZIP integrity testing passed. The archive contains an EFI tree only (245 file entries); no original archive, `config.plist`, AML binary, serial number, UUID, MLB, ROM, or other SMBIOS identifier has been copied into this repository.
+
+The archive name identifies it as the owner's Sonoma 14.4 work EFI, but the precise OpenCore build number cannot be established reliably from the supplied `OpenCore.efi` binary alone. Do not infer the OpenCore version from kext versions or the archive name.
+
+## Inventory
+
+- `EFI/OC/config.plist`: 101,436 bytes.
+- ACPI: seven enabled AML tables: `MIIX520_FPNT.aml`, `SSDT-ALS0.aml`, `SSDT-EXT4-WakeScreen.aml`, `SSDT-GPRW.aml`, `SSDT-I2C1_TPL1.aml`, `SSDT-OLARILA-MOBILE.aml`, `SSDT-USBX.aml`.
+- ACPI patches: 10 total, six enabled; ACPI table deletion entries are disabled.
+- Kernel/Add: 36 entries, 32 enabled in the source config.
+- UEFI/Drivers: 21 entries, 20 enabled.
+- Kernel/Patch: seven entries, all disabled.
+- SMBIOS: `MacBookPro15,2`; unique identity fields are populated in the source and intentionally omitted from this report.
+
+The archive contains no DSDT or raw firmware ACPI dump, and no matching DSL source for the seven AML tables. Table headers were inspected, but AML semantics and namespace interactions have not yet been decompiled or validated.
+
+## Hardware-specific settings found
+
+The source config has an Intel iGPU DeviceProperties entry at `PciRoot(0x0)/Pci(0x2,0x0)`, including:
+- `AAPL,ig-platform-id`: `0000C087` (Data).
+- `device-id`: `16590000` (Data).
+- Connector 1 framebuffer data and enable flag.
+- Connector 2 framebuffer data and enable flag.
+- `framebuffer-fbmem`, `framebuffer-stolenmem`, and `framebuffer-patch-enable`.
+
+The source boot arguments include verbose/debug flags, `alcid=3`, `-vi2c-force-polling`, `igfxonln=1`, `igfxagdc=0`, and `-wegnoegpu`. These values are recorded as source observations, not endorsed settings for Sequoia.
+
+## Findings requiring action
+
+### 1. Kext dependency order
+
+In the source `Kernel/Add`, `VoodooI2C.kext` is listed before its declared non-Apple dependencies:
+- `org.coolstar.VoodooGPIO`;
+- `com.alexandred.VoodooI2CServices`.
+
+The local dependency audit reproduces this as a load-order finding. The candidate builder now performs a stable topological ordering of enabled kexts and rejects missing dependencies or cycles. This changes only the candidate config; the original EFI remains untouched.
+
+### 2. Framebuffer connector 2 property type
+
+The source stores `framebuffer-con2-alldata` as a plist String containing a hex-looking byte sequence, while the corresponding connector 1 property and the other binary framebuffer properties are plist Data. The candidate builder now converts only unambiguous hex strings for a small allowlist of known binary iGPU properties into plist Data. Malformed strings fail closed. The source config is not modified.
+
+### 3. ACPI provenance and scope
+
+`SSDT-OLARILA-MOBILE.aml` carries an Olarila OEM table ID. The table name/header alone does not establish what it patches or whether it is appropriate for this exact BIOS. It must be decompiled and reviewed alongside the other six SSDTs and a fresh firmware ACPI dump before carrying it into a new EFI.
+
+### 4. Experimental radios
+
+The initial Sequoia core profile must not assume the source's AirportItlwm or Intel Bluetooth stack works with the installed BE200. The candidate builder disables AirportItlwm, IntelBluetoothFirmware, IntelBTPatcher, and BlueToolFixup in its isolated core profile. The source remains unchanged; Wi-Fi and Bluetooth require a separate driver/OS-version compatibility investigation and device test.
+
+### 5. Driver and patch review
+
+The source enables both `Ext4Dxe.efi` and `ext4_x64.efi`; their provenance and whether both are needed should be checked. Legacy or experimental items such as `USBInjectAll.kext`, `XHCI-unsupported.kext`, and the custom RTC/HPET/GPRW patches must not be blindly carried forward. The disabled source entries remain disabled unless device evidence justifies otherwise.
+
+## Current reproducible checks
+
+The updated candidate tooling:
+- checks referenced ACPI and UEFI driver files;
+- checks active kext bundle paths, executable paths, duplicate identifiers and dependency order;
+- checks known binary iGPU property types;
+- reorders enabled kexts by declared dependencies without modifying the source;
+- normalizes only unambiguous hex-string values for known binary framebuffer properties in the candidate.
+
+This is static inventory and configuration hygiene only. It is not a matching `ocvalidate` result for the supplied config, an ACPI compile result, or a hardware boot test. The next required inputs are the device's exact BIOS version, a fresh ACPI dump, PCI/USB inventory, SSD model, and confirmation of which Sonoma functions were actually working.
