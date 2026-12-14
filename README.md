@@ -14,7 +14,7 @@ OpenCore-based macOS Sequoia research and reproducible EFI build project for the
 
 ## Compatibility
 
-All device functionality is **unverified on this particular machine**. See [COMPATIBILITY.md](COMPATIBILITY.md). Installation requires original ACPI dumps, an inventory of PCI/USB devices, BIOS version, SSD model and empirical tests. Wi-Fi 7, AirDrop, LTE and GNSS are research topics, not guaranteed features.
+All device functionality is **unverified on this particular machine**. See [COMPATIBILITY.md](COMPATIBILITY.md) and the [sanitized audit of the supplied Sonoma EFI](docs/SONOMA-BASELINE-AUDIT.md). Installation requires original ACPI dumps, an inventory of PCI/USB devices, BIOS version, SSD model and empirical tests. Wi-Fi 7, AirDrop, LTE and GNSS are research topics, not guaranteed features.
 
 ## Sources and acknowledgements
 
