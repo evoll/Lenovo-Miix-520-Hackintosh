@@ -79,6 +79,33 @@ The supplied config sets `AAPL,ig-platform-id` to `0000C087` and `device-id` to 
 
 The pinned OCBoot Miix 520 baseline uses `AAPL,ig-platform-id=00001659` and `device-id=16590000`. Its published hardware is i5-8250U, 8 GB, BIOS 6NCN39WW, WDC SN520 and Broadcom BCM94352HMB; its touchscreen could not be verified because the test unit had a damaged display flex cable. That differs from this project's recorded i7-8550U / 16 GB / Intel BE200 target. The OCBoot profile is useful as a clean Sequoia/OpenCore 1.0.8 core, but its graphics, USB map, Wi-Fi and ACPI must not replace the owner's device-specific settings without evidence.
 
+## Exact AML provenance comparison
+
+The seven AML binaries from the owner's ZIP were compared byte-for-byte with the seven same-named AML files in the public `louniss/lenovo-miix-520-ventura` repository. The comparison used Git's canonical blob SHA-1 calculation (`SHA1("blob " + byte_length + NUL + file_bytes)`), not filenames or ACPI header fields alone. **All seven Git blob IDs match exactly**:
+
+| File | Git blob SHA-1 | ACPI OEM ID / table ID |
+|---|---|---|
+| `MIIX520_FPNT.aml` | `5d6c12c532455e6a6d68efc0862c86d86d18f167` | `hack / FPNT` |
+| `SSDT-ALS0.aml` | `02eb963c2eefe07d86cebf216eda7b3bc4844a67` | `ACDT / ALS0` |
+| `SSDT-EXT4-WakeScreen.aml` | `633a49c78cab35eb14cd2aca170f146567e73351` | `hack / EXT4` |
+| `SSDT-GPRW.aml` | `2d6caa9490ff9c50e09d212e9cc1fc8f104a8c77` | `hack / _GPRW` |
+| `SSDT-I2C1_TPL1.aml` | `28374f3234443e6a8cb27f50f083031c27bae37e` | `hack / OCWork` |
+| `SSDT-OLARILA-MOBILE.aml` | `7446513819de3985212955bd341a269945c7cf0b` | `Apple / Olarila` |
+| `SSDT-USBX.aml` | `5e4a33536660711867034e13fb741f71b765c3bf` | `APPLE / SsdtEC` |
+
+Every table has the expected `SSDT` signature, its declared length equals the file length, and its ACPI checksum is valid (sum modulo 256 equals zero). The table header reports ACPICA creator `INTL`; compiler revision differs for the GPRW, Olarila, and other tables as shown by the binary headers. These results establish exact AML provenance from the Louniss Ventura EFI, not correctness for this device's BIOS or Sequoia.
+
+A printable string scan (not a substitute for AML decompilation) exposed useful review targets:
+- `MIIX520_FPNT.aml` references `_SB.PCI0.SPI1`, GPIO and a `SYNA8005` Synaptics fingerprint sensor.
+- `SSDT-I2C1_TPL1.aml` references I2C1/GPIO, HID digitizer paths, Wacom identifiers `WCOM513B`–`WCOM513F`, and `OCOC513F`.
+- `SSDT-EXT4-WakeScreen.aml` references the embedded controller's `LID0` and `PWRB` paths.
+- `SSDT-GPRW.aml` contains GPRW/XPRW symbols; the source config also enables a GPRW-to-XPRW rename patch.
+- `SSDT-OLARILA-MOBILE.aml` references CPU, GFX0, LPCB, SBUS, PNLF, MCHC and several Olarila helper symbols.
+- `SSDT-USBX.aml` declares a USBX device and USB sleep/wake power properties.
+- `SSDT-ALS0.aml` declares an ACPI0008 ambient-light sensor device.
+
+Do not infer that the fingerprint sensor, touch pressure, camera, or sleep works from these names. The AMLs still require full `iasl` decompilation and namespace review against a fresh dump from the owner's actual BIOS.
+
 ## Reproducing the private candidate check
 
 On a local machine with Python 3:
