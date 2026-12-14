@@ -161,7 +161,7 @@ The decompiled source confirms:
 - The dedicated `SSDT-USBX.aml` and `SSDT-ALS0.aml` also define USBX and ALS0 respectively. Thus the loaded set contains **potential duplicate namespace definitions** for `\\_SB.USBX` and `\\_SB.ALS0` across Olarila and the dedicated SSDTs. Their actual load/merge behavior must be checked with the full firmware tables and an ACPI namespace-load test before pruning either table.
 - `SSDT-ALS0.aml` declares an `ACPI0008` ambient-light sensor device.
 
-The full DSL was retained as a short-lived CI artifact from the public upstream repository for detailed review. No owner-specific AML, DSDT, SMBIOS or private archive was uploaded to GitHub.
+The toolchain workflow has now been updated to retain the decompiled DSL as a short-lived CI artifact from the public upstream repository for detailed review. No owner-specific AML, DSDT, SMBIOS or private archive is uploaded to GitHub.
 
 ## Reproducing the private candidate check
 
