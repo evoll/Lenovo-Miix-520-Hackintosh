@@ -169,7 +169,7 @@ The CI diagnostic loaded the seven public SSDTs together with ACPICA `acpiexec` 
 - `AE_ALREADY_EXISTS` for `\\_SB.ALS0`;
 - `AE_ALREADY_EXISTS` for `\\_SB.USBX`.
 
-The other `AE_NOT_FOUND` messages are expected in this incomplete test because the OEM DSDT and firmware namespace objects are absent. They cannot be used to judge I2C, EC, GPIO or wake compatibility. After omitting only the two standalone `SSDT-ALS0.aml` and `SSDT-USBX.aml` tables, the workflow's follow-up test reports no `AE_ALREADY_EXISTS` namespace collisions. This demonstrates that those two entries are redundant in the exact reviewed seven-table set, but the complete DSDT+SSDT load test remains pending.
+The other `AE_NOT_FOUND` messages are expected in this incomplete test because the OEM DSDT and firmware namespace objects are absent. They cannot be used to judge I2C, EC, GPIO or wake compatibility. The workflow now runs a follow-up test with only those two standalone tables omitted and fails if any `AE_ALREADY_EXISTS` remains; that follow-up result is pending. The complete DSDT+SSDT load test remains pending as well.
 
 The candidate builder now has an explicit `--deduplicate-olarila-acpi` option. It checks SHA-256 against the three reviewed AML binaries before disabling only the standalone ALS0 and USBX entries; it fails closed if any file differs. This is opt-in and does not alter the source EFI. Do not enable the option for a different Olarila/SSDT revision without repeating the binary and namespace review.
 
