@@ -94,7 +94,11 @@ This pair **matches the current official Dortania OpenCore laptop guide for Kaby
 
 The pinned OCBoot Miix 520 baseline uses `AAPL,ig-platform-id=00001659` and `device-id=16590000`, a different HD 620 framebuffer profile. Its published hardware is i5-8250U, 8 GB, BIOS 6NCN39WW, WDC SN520 and Broadcom BCM94352HMB; its touchscreen could not be verified because the test unit had a damaged display flex cable. That differs from this project's recorded i7-8550U / 16 GB / Intel BE200 target. The OCBoot profile is useful as a clean Sequoia/OpenCore 1.0.8 core, but its graphics, USB map, Wi-Fi and ACPI must not replace the owner's device-specific settings without evidence.
 
-The owner's custom connector properties still need validation against the actual panel and external display wiring. The malformed connector-2 property has been corrected to plist Data in the private candidate, preserving its original 12 bytes; do not change connector routing until the physical port map is confirmed.
+The owner's custom connector properties are:
+- connector 1: `01050900 00080000 87010000`;
+- connector 2: `02040A00 00080000 87010000` (stored as a string in the source, normalized to plist Data in the private candidate without changing its 12 bytes).
+
+Both entries encode connector type `0x00000800` (HDMI) in the final four-byte field. This describes the current config, not confirmed physical wiring. Validate the internal eDP path and external USB-C/display outputs against the actual panel/port map before changing connector routing.
 ## Exact AML provenance comparison
 
 The seven AML binaries from the owner's ZIP were compared byte-for-byte with the seven same-named AML files in the public `louniss/lenovo-miix-520-ventura` repository. The comparison used Git's canonical blob SHA-1 calculation (`SHA1("blob " + byte_length + NUL + file_bytes)`), not filenames or ACPI header fields alone. **All seven Git blob IDs match exactly**:
