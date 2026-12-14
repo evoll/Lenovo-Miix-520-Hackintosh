@@ -53,6 +53,9 @@ def merge_configs(core_config, hardware_config, copy_smbios=False,
     source_add = hardware_config.get("DeviceProperties", {}).get("Add", {})
     if IGPU_PATH not in source_add:
         raise ValueError(f"Owner EFI has no iGPU DeviceProperties entry at {IGPU_PATH}")
+    missing_gpu_keys = {"AAPL,ig-platform-id", "device-id"} - source_add[IGPU_PATH].keys()
+    if missing_gpu_keys:
+        raise ValueError("Owner iGPU properties are missing: " + ", ".join(sorted(missing_gpu_keys)))
     target_add = result.setdefault("DeviceProperties", {}).setdefault("Add", {})
     target_gpu = target_add.setdefault(IGPU_PATH, {})
     copied_gpu = []
@@ -121,7 +124,13 @@ def main():
     hardware = args.hardware_efi.resolve()
     core = args.core_efi.resolve()
     destination = args.destination.resolve()
-    if destination.exists() or destination in hardware.parents or destination in core.parents:
+    if (
+        destination.exists()
+        or destination in hardware.parents
+        or destination in core.parents
+        or hardware in destination.parents
+        or core in destination.parents
+    ):
         parser.error("Destination must be new and outside both source EFI trees")
     for root in (hardware, core):
         if not (root / "OC" / "config.plist").is_file():
