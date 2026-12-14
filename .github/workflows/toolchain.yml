@@ -4,7 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/toolchain.yml'
-      - 'scripts/**', 'tests/**'
+      - 'scripts/**'
+      - 'tests/**'
 permissions:
   contents: read
 jobs:
