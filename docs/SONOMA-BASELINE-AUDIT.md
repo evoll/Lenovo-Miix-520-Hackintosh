@@ -150,7 +150,7 @@ The other four owner patches (`_DSM`, SAT0, LPC, and EC `_REG`) are disabled. Th
 
 ### Decompiled AML findings (CI, 2026-12-14)
 
-The pinned public Louniss AML set (byte-identical to the owner's seven tables) was decompiled in GitHub Actions with ACPICA iASL **20251212**. All **7/7** table headers passed length/checksum checks and all **7/7** AML files decompiled with exit code zero. The toolchain run also passed all **20** Python tests. This is a successful disassembly, not a compile test or a namespace-load test.
+The pinned public Louniss AML set (byte-identical to the owner's seven tables) was decompiled in GitHub Actions with ACPICA iASL **20251212**. All **7/7** table headers passed length/checksum checks and all **7/7** AML files decompiled with exit code zero. The toolchain run also passed all **22** Python tests (including the hash-gated deduplication tests). This is a successful disassembly, not a compile test or a namespace-load test.
 
 The decompiled source confirms:
 - `MIIX520_FPNT.aml` declares `_SB.PCI0.SPI1.FPNU`, `_HID="SYNA8005"`, the Synaptics fingerprint sensor description, `_STA` and `_CRS`.
@@ -169,7 +169,7 @@ The CI diagnostic loaded the seven public SSDTs together with ACPICA `acpiexec` 
 - `AE_ALREADY_EXISTS` for `\\_SB.ALS0`;
 - `AE_ALREADY_EXISTS` for `\\_SB.USBX`.
 
-The other `AE_NOT_FOUND` messages are expected in this incomplete test because the OEM DSDT and firmware namespace objects are absent. They cannot be used to judge I2C, EC, GPIO or wake compatibility. The workflow now runs a follow-up test with only those two standalone tables omitted and fails if any `AE_ALREADY_EXISTS` remains; that follow-up result is pending. The complete DSDT+SSDT load test remains pending as well.
+The other `AE_NOT_FOUND` messages are expected in this incomplete test because the OEM DSDT and firmware namespace objects are absent. They cannot be used to judge I2C, EC, GPIO or wake compatibility. The follow-up ACPICA run with only those two standalone tables omitted exited successfully and contained **no `AE_ALREADY_EXISTS`** errors. This isolates the duplicate namespace errors to the standalone ALS0/USBX tables in the exact reviewed set. `AE_NOT_FOUND` references remain in the reduced test because it has no OEM DSDT; the complete DSDT+SSDT load test remains pending.
 
 The candidate builder now has an explicit `--deduplicate-olarila-acpi` option. It checks SHA-256 against the three reviewed AML binaries before disabling only the standalone ALS0 and USBX entries; it fails closed if any file differs. This is opt-in and does not alter the source EFI. Do not enable the option for a different Olarila/SSDT revision without repeating the binary and namespace review.
 
