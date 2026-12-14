@@ -56,6 +56,13 @@ jobs:
                       print(line[:240])
           PY
           test "$decompile_status" -eq 0
+      - name: Archive public Miix 520 ACPI decompilation
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-miix520-acpi-dsl
+          path: ${{ runner.temp }}/acpi-dsl/
+          if-no-files-found: error
+          retention-days: 7
       - name: Check Python scripts and unit tests
         run: |
           python3 -m compileall -q scripts tests
