@@ -89,6 +89,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("destination", type=Path)
+    p.add_argument("--sort-kexts", action="store_true",
+                   help="Reorder enabled kexts by declared dependencies")
     a = p.parse_args()
     src, dst = a.source.resolve(), a.destination.resolve()
     if dst.exists() or src in dst.parents:
@@ -104,8 +106,9 @@ def main():
     # Normalize known binary GPU properties in the candidate only; source is untouched.
     for change in normalize_hex_device_properties(cfg):
         print(change)
-    # OpenCore loads Kernel/Add in array order. Put enabled dependencies first.
-    cfg["Kernel"]["Add"] = dependency_order(src / "OC", cfg["Kernel"]["Add"])
+    # Preserve the source order by default; opt in for known dependency-order defects.
+    if a.sort_kexts:
+        cfg["Kernel"]["Add"] = dependency_order(src / "OC", cfg["Kernel"]["Add"])
     # Keep baseline ACPI and graphics intact until hardware validation.
     shutil.copytree(src, dst)
     (dst / "OC/config.plist").write_bytes(plistlib.dumps(cfg, sort_keys=False))
