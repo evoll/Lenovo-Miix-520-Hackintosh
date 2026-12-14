@@ -10,7 +10,7 @@ The following sources are **leads**, not proof of compatibility with this device
 - UHD 620 reference (legacy Dortania laptop guide): https://github.com/dortania/vanilla-laptop-guide-legacy/blob/master/OpenCore/config-laptop.plist/kaby-lake.md
 - OCBoot Miix 520 baseline profile and hardware limitations: https://ocboot.com/lenovo-miix-520-12ikb-hackintosh-efi/
 - OpenCore releases: https://github.com/acidanthera/OpenCorePkg/releases
-- BE200 driver investigation: https://github.com/Ersiter/Eric-AirportItlwm (choose a release specifically compiled for macOS 15.2–15.3 versus 15.4+ as applicable).
+- BE200 driver investigation: https://github.com/Ersiter/Eric-AirportItlwm (choose a release specifically compiled for macOS 15.2–15.3 versus 15.4+ as applicable).\n- BE200 Sequoia Fix31 release (tag `FIX31-20261109`): https://github.com/Ersiter/Eric-AirportItlwm/releases/tag/FIX31-20261109
 - WWAN experimental macOS driver: https://github.com/karnadii/FibocomModem
 - Intel Bluetooth driver: https://github.com/OpenIntelWireless/IntelBluetoothFirmware
 - AppleALC: https://github.com/acidanthera/AppleALC
