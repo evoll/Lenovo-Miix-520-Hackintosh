@@ -181,6 +181,8 @@ OCBoot's enabled ACPI set contains 13 entries: ALS0, EC-USBX-LAPTOP, BAT0, PNLF,
 
 This is a strong reason to use OCBoot's modular ACPI profile as a **comparison baseline**: it avoids the duplicate ALS0/USBX definitions found in the owner's Olarila set and deliberately omits the unsupported fingerprint device table. However, the OCBoot machine was documented with i5-8250U and BIOS 6NCN39WW; the owner's actual BIOS revision is not yet confirmed. Do not transplant its GPRW, EC, USBX, battery, PTSWAK or USB settings until the owner's DSDT and hardware IDs are compared.
 
+The pinned OCBoot profile's 13 enabled ACPI tables were also decompiled successfully with iASL 20251212. Its SSDT-only `acpiexec` smoke test (without the OEM DSDT) produced unresolved firmware-reference warnings but **no `AE_ALREADY_EXISTS` duplicate namespace errors**. This supports OCBoot as a cleaner comparison set than the owner's Olarila profile, but it does not prove that the OCBoot tables resolve correctly against the owner's firmware DSDT.
+
 ## Reproducing the private candidate check
 
 On a local machine with Python 3:
