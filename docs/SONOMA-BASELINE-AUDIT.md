@@ -148,6 +148,21 @@ The Louniss public config enables the same seven AML tables, in the same order, 
 
 The other four owner patches (`_DSM`, SAT0, LPC, and EC `_REG`) are disabled. The enabled patches are therefore not part of the public Louniss AML/config baseline even though all seven AML binaries are identical. Treat these six patches as owner-Sonoma-specific deltas; do not copy them into the Sequoia candidate until the actual firmware DSDT and SSDTs confirm each find pattern, target method and intended effect. In particular, global `_OSI` renaming changes OS detection throughout the namespace and must be checked against every loaded SSDT. The GPRW rename also needs to be evaluated together with the custom `SSDT-GPRW.aml`.
 
+### Decompiled AML findings (CI, 2026-12-14)
+
+The pinned public Louniss AML set (byte-identical to the owner's seven tables) was decompiled in GitHub Actions with ACPICA iASL **20251212**. All **7/7** table headers passed length/checksum checks and all **7/7** AML files decompiled with exit code zero. The toolchain run also passed all **20** Python tests. This is a successful disassembly, not a compile test or a namespace-load test.
+
+The decompiled source confirms:
+- `MIIX520_FPNT.aml` declares `_SB.PCI0.SPI1.FPNU`, `_HID="SYNA8005"`, the Synaptics fingerprint sensor description, `_STA` and `_CRS`.
+- `SSDT-I2C1_TPL1.aml` declares `_SB.PCI0.I2C1.TPS1`, HID-compatible I2C devices `WCOM513B` through `WCOM513F`, and an `OCOC513F` device with `_CID="PNP0C50"`, `_DSM`, `_STA` and `_CRS`.
+- `SSDT-GPRW.aml` declares a `GPRW` method and a `GLAN._PRW` method which calls `XPRW`; this explains the dependency on a matching firmware GPRW rename.
+- `SSDT-EXT4-WakeScreen.aml` references the firmware `LID0` and `PWRB` objects.
+- `SSDT-OLARILA-MOBILE.aml` defines a broad set of mobile-laptop objects, including PNLF, MCHC, DMAC, PMCR, SBUS, EC, USBX and ALS0.
+- The dedicated `SSDT-USBX.aml` and `SSDT-ALS0.aml` also define USBX and ALS0 respectively. Thus the loaded set contains **potential duplicate namespace definitions** for `\\_SB.USBX` and `\\_SB.ALS0` across Olarila and the dedicated SSDTs. Their actual load/merge behavior must be checked with the full firmware tables and an ACPI namespace-load test before pruning either table.
+- `SSDT-ALS0.aml` declares an `ACPI0008` ambient-light sensor device.
+
+The full DSL was retained as a short-lived CI artifact from the public upstream repository for detailed review. No owner-specific AML, DSDT, SMBIOS or private archive was uploaded to GitHub.
+
 ## Reproducing the private candidate check
 
 On a local machine with Python 3:
