@@ -8,7 +8,7 @@
 - [x] Add private AML inventory/decompilation utility and documented ACPI review procedure.
 - [x] Verify all seven owner SSDTs are byte-identical to the Louniss Ventura EFI; validate ACPI headers, lengths and checksums.
 - [x] Successfully decompile the exact same seven AML binaries with iASL 20251212; record wildcard ACPI patch scope and potential duplicate USBX/ALS0 namespace declarations.
-- [x] Confirm `AE_ALREADY_EXISTS` collisions for duplicate ALS0/USBX tables in SSDT-only ACPICA loading; add hash-gated candidate-only deduplication.
+- [x] Confirm `AE_ALREADY_EXISTS` collisions for duplicate ALS0/USBX tables in SSDT-only ACPICA loading; add hash-gated candidate-only deduplication.\n- [x] Compare owner AML hashes and enabled ACPI profile with OCBoot; identify shared tables and divergent GPRW/USBX/EC/PTS wake profiles.
 - [ ] Complete semantic AML/namespace review and audit existing OpenCore patches against the exact BIOS.
 - [x] Build an ephemeral Sequoia Core candidate from the pinned OCBoot baseline; matching OpenCore 1.0.8 ocvalidate passes in CI.
 - [x] Inventory active owner kext versions and identify current Sequoia migration candidates without changing the source EFI.\n- [ ] Build a private Sequoia kext set from current compatible releases; preserve device-specific input, audio and EC behavior.\n- [ ] Merge the owner's Sonoma hardware-specific configuration into Core; this is not yet done.
