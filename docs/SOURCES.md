@@ -2,7 +2,8 @@
 
 The following sources are **leads**, not proof of compatibility with this device or macOS build.
 
-- Original Miix 520 OpenCore work: https://github.com/acai66/lenovo-miix-520-hackintosh
+- Original Miix 520 OpenCore work and historical hardware notes: https://github.com/acai66/lenovo-miix-520-hackintosh
+- Ventura-era Miix 520 derivative and 2023 hardware notes: https://github.com/louniss/lenovo-miix-520-ventura
 - Ventura-era derivative: https://github.com/louniss/lenovo-miix-520-ventura
 - OpenCore documentation: https://dortania.github.io/OpenCore-Install-Guide/
 - OpenCore releases: https://github.com/acidanthera/OpenCorePkg/releases
