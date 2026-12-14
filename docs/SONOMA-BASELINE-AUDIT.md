@@ -140,7 +140,7 @@ The other four owner patches (`_DSM`, SAT0, LPC, and EC `_REG`) are disabled. Th
 
 ### Decompiled AML findings (CI, 2026-12-14)
 
-The pinned public Louniss AML set (byte-identical to the owner's seven tables) was decompiled in GitHub Actions with ACPICA iASL **20251212**. All **7/7** table headers passed length/checksum checks and all **7/7** AML files decompiled with exit code zero. The toolchain run also passed all **22** Python tests (including the hash-gated deduplication tests). This is a successful disassembly, not a compile test or a namespace-load test.
+The pinned public Louniss AML set (byte-identical to the owner's seven tables) was decompiled in GitHub Actions with ACPICA iASL **20251212**. All **7/7** table headers passed length/checksum checks and all **7/7** AML files decompiled with exit code zero. The toolchain run on 2026-12-14 passed all **25** Python tests, including the `.dat`/FACS header tests and hash-gated deduplication tests. CI also applied the deduplication guard to the pinned public AML binaries and accepted all three expected SHA-256 hashes. This is a successful disassembly, not a compile test or a namespace-load test.
 
 The decompiled source confirms:
 - `MIIX520_FPNT.aml` declares `_SB.PCI0.SPI1.FPNU`, `_HID="SYNA8005"`, the Synaptics fingerprint sensor description, `_STA` and `_CRS`.
