@@ -46,7 +46,9 @@ class AcpiInventoryTests(unittest.TestCase):
             dat = source / "DSDT-TEST.dat"
             payload = b"private-aml-fixture"
             aml.write_bytes(payload)
-            dat.write_bytes(b"private-dsdt-fixture")
+            dat.write_bytes(b"DSDT-private-dsdt-fixture")
+            (source / "FACP.dat").write_bytes(b"FACP-private-fadt-fixture")
+            (source / "FACS.dat").write_bytes(b"FACS-private-facs-fixture")
             iasl = self.make_fake_iasl(base)
             output = base / "report.json"
             result = self.run_inventory(source, iasl, output)
@@ -59,7 +61,7 @@ class AcpiInventoryTests(unittest.TestCase):
             aml_record = next(item for item in report["records"] if item["file"] == "SSDT-TEST.aml")
             self.assertEqual(aml_record["sha256"], hashlib.sha256(payload).hexdigest())
             self.assertEqual(aml.read_bytes(), payload)
-            self.assertEqual(dat.read_bytes(), b"private-dsdt-fixture")
+            self.assertEqual(dat.read_bytes(), b"DSDT-private-dsdt-fixture")
 
     def test_nonzero_iasl_exit_is_not_reported_as_success(self):
         with tempfile.TemporaryDirectory() as tmp:
