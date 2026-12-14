@@ -55,6 +55,13 @@ The initial Sequoia core profile must not assume the source's AirportItlwm or In
 
 The source enables both `Ext4Dxe.efi` and `ext4_x64.efi`; their provenance and whether both are needed should be checked. Legacy or experimental items such as `USBInjectAll.kext`, `XHCI-unsupported.kext`, and the custom RTC/HPET/GPRW patches must not be blindly carried forward. The disabled source entries remain disabled unless device evidence justifies otherwise.
 
+The project static audit of the unmodified archive found exactly three findings:
+1. `framebuffer-con2-alldata` is a plist String instead of Data.
+2. `VoodooI2C.kext` is ordered before `com.alexandred.VoodooI2CServices`.
+3. `VoodooI2C.kext` is ordered before `org.coolstar.VoodooGPIO`.
+
+All enabled ACPI and UEFI driver paths, active kext Info.plists, and active kext executables referenced by the config were present. No duplicate active kext bundle identifiers were found. After applying the candidate-only Data normalization and dependency ordering, the equivalent local static audit returned zero findings. This does not substitute for matching `ocvalidate` against the migrated owner config.
+
 ## Comparison with upstream Miix 520 work
 
 Two upstream references were checked against this archive:
