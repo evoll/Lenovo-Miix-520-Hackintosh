@@ -158,7 +158,7 @@ The decompiled source confirms:
 - `SSDT-GPRW.aml` declares a `GPRW` method and a `GLAN._PRW` method which calls `XPRW`; this explains the dependency on a matching firmware GPRW rename.
 - `SSDT-EXT4-WakeScreen.aml` references the firmware `LID0` and `PWRB` objects.
 - `SSDT-OLARILA-MOBILE.aml` defines a broad set of mobile-laptop objects, including PNLF, MCHC, DMAC, PMCR, SBUS, EC, USBX and ALS0.
-- The dedicated `SSDT-USBX.aml` and `SSDT-ALS0.aml` also define USBX and ALS0 respectively. Thus the loaded set contains **potential duplicate namespace definitions** for `\\_SB.USBX` and `\\_SB.ALS0` across Olarila and the dedicated SSDTs. Their actual load/merge behavior must be checked with the full firmware tables and an ACPI namespace-load test before pruning either table.
+- The dedicated `SSDT-USBX.aml` and `SSDT-ALS0.aml` also define USBX and ALS0 respectively. The two Olarila device blocks are **identical after whitespace normalization** to the blocks in the dedicated USBX and ALS0 tables (same `_ADR`, `_DSM`, `_STA`, `_HID`, `_CID`, `_ALI` and `_ALR` values). Thus the enabled set loads the same `\\_SB.USBX` and `\\_SB.ALS0` definitions twice: Olarila is first in `ACPI/Add`, followed later by the dedicated tables. This is redundant and may cause namespace duplicate-load errors; confirm with ACPICA `acpiexec` and the real firmware DSDT before disabling either entry.
 - `SSDT-ALS0.aml` declares an `ACPI0008` ambient-light sensor device.
 
 The toolchain workflow has now been updated to retain the decompiled DSL as a short-lived CI artifact from the public upstream repository for detailed review. No owner-specific AML, DSDT, SMBIOS or private archive is uploaded to GitHub.
