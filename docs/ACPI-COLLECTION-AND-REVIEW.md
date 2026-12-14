@@ -14,6 +14,16 @@ Keep an untouched copy of every original file. Record SHA-256 hashes and the cap
 
 ## AML inventory
 
+Before decompilation, the offline header utility can check table signatures, declared lengths, checksums, duplicate table identities and SHA-256 fingerprints without interpreting AML:
+
+```sh
+python3 scripts/acpi_headers.py /private/path/ACPI \
+  --output /private/path/acpi-headers.json
+```
+
+The report is private machine evidence. Keep it out of public issues if it includes unredacted paths or identifiers.
+
+
 Install ACPICA tools (package `acpica-tools` on Ubuntu), then run:
 
 ```sh
