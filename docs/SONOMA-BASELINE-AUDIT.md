@@ -163,6 +163,24 @@ The other `AE_NOT_FOUND` messages are consistent with missing OEM DSDT/firmware 
 
 The candidate builder now has an explicit `--deduplicate-olarila-acpi` option. It checks SHA-256 against the three reviewed AML binaries before disabling only the standalone ALS0 and USBX entries; it fails closed if any file differs. This is opt-in and does not alter the source EFI. Do not enable the option for a different Olarila/SSDT revision without repeating the binary and namespace review.
 
+## Cross-check against the pinned OCBoot Miix 520 ACPI profile
+
+The OCBoot baseline was compared at both config and binary level. It is not simply the same Louniss/owner ACPI set:
+
+| Table | Owner Sonoma archive | OCBoot baseline | Binary relationship |
+|---|---|---|---|
+| `MIIX520_FPNT.aml` | Enabled | Present but not enabled | Byte-identical to Louniss; OCBoot deliberately does not load it |
+| `SSDT-ALS0.aml` | Enabled | Enabled | Byte-identical |
+| `SSDT-EXT4-WakeScreen.aml` | Enabled | Enabled | Byte-identical |
+| `SSDT-I2C1_TPL1.aml` | Enabled | Enabled | Byte-identical |
+| `SSDT-GPRW.aml` | Enabled | Enabled | Different binary; OCBoot blob SHA-1 `c60f0b71c16edd5f14bf4fbbfdc87cbb2e843db9` |
+| `SSDT-USBX.aml` | Enabled | Present but disabled | Different binary; OCBoot blob SHA-1 `6f8175758a292f298d65216905dd20a2ac9b131b` |
+| `SSDT-OLARILA-MOBILE.aml` | Enabled | Not in OCBoot profile | OCBoot uses a modular set instead |
+
+OCBoot's enabled ACPI set contains 13 entries: ALS0, EC-USBX-LAPTOP, BAT0, PNLF, MCHC, SBUS, I2C1_TPL1, RMNE, DMAC, EXT4-WakeScreen, GPRW, PTSWAK and XOSI. It disables the standalone USBX table and does not load the broad Olarila mobile SSDT. Its `_OSI` rename patch is restricted to the DSDT (`TableSignature=DSDT`), unlike the owner config's wildcard rename.
+
+This is a strong reason to use OCBoot's modular ACPI profile as a **comparison baseline**: it avoids the duplicate ALS0/USBX definitions found in the owner's Olarila set and deliberately omits the unsupported fingerprint device table. However, the OCBoot machine was documented with i5-8250U and BIOS 6NCN39WW; the owner's actual BIOS revision is not yet confirmed. Do not transplant its GPRW, EC, USBX, battery, PTSWAK or USB settings until the owner's DSDT and hardware IDs are compared.
+
 ## Reproducing the private candidate check
 
 On a local machine with Python 3:
