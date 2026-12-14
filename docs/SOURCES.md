@@ -3,7 +3,7 @@
 The following sources are **leads**, not proof of compatibility with this device or macOS build.
 
 - Original Miix 520 OpenCore work and historical hardware notes: https://github.com/acai66/lenovo-miix-520-hackintosh
-- Ventura-era Miix 520 derivative and 2023 hardware notes: https://github.com/louniss/lenovo-miix-520-ventura
+- Ventura-era Miix 520 derivative and 2023 hardware notes (AML comparison pinned to commit `c4b4fa2c8604656404bf2dc5f80705397f4269d0`): https://github.com/louniss/lenovo-miix-520-ventura
 - Ventura-era derivative: https://github.com/louniss/lenovo-miix-520-ventura
 - OpenCore documentation: https://dortania.github.io/OpenCore-Install-Guide/
 - UHD 620 framebuffer/property reference (current Dortania laptop guide): https://github.com/dortania/clover-laptop-guide/blob/master/prepare-install-macos/display-configuration.md
