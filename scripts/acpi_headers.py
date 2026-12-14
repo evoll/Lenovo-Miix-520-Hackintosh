@@ -61,7 +61,7 @@ def parse_table(path):
 
 
 def inventory(root):
-    paths = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() == ".aml")
+    paths = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".aml", ".dat"})
     records = [parse_table(path) for path in paths]
     ids = Counter(
         (r.get("signature"), r.get("oem_id"), r.get("table_id"))
@@ -90,7 +90,7 @@ def main():
         parser.error(f"Not a directory: {root}")
     result = inventory(root)
     if not result["files_found"]:
-        parser.error(f"No .aml files found under {root}")
+        parser.error(f"No .aml/.dat ACPI table files found under {root}")
     rendered = json.dumps(result, indent=2) + "\\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
