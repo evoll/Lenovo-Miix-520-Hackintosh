@@ -38,7 +38,8 @@ jobs:
           acpi="$RUNNER_TEMP/louniss/OC/ACPI"
           test "$(find "$acpi" -maxdepth 1 -type f -name '*.aml' | wc -l)" -eq 7
           python3 scripts/acpi_headers.py "$acpi" --output "$RUNNER_TEMP/acpi-headers.json"
-          python3 scripts/acpi_inventory.py "$acpi" --output "$RUNNER_TEMP/acpi-inventory.json" --dsl-dir "$RUNNER_TEMP/acpi-dsl"
+          decompile_status=0
+          python3 scripts/acpi_inventory.py "$acpi" --output "$RUNNER_TEMP/acpi-inventory.json" --dsl-dir "$RUNNER_TEMP/acpi-dsl" || decompile_status=$?
           python3 - "$RUNNER_TEMP/acpi-inventory.json" <<'PY'
           import json, pathlib, re, sys
           report = json.loads(pathlib.Path(sys.argv[1]).read_text())
@@ -47,11 +48,14 @@ jobs:
           for item in report['records']:
               path = pathlib.Path(item.get('dsl_file') or '')
               print(f"--- {item['file']} (return={item['decompile_returncode']})")
+              if item['decompile_returncode'] != 0:
+                  print(item['iasl_output'])
               if path.is_file():
                   hits = [line.strip() for line in path.read_text(errors='replace').splitlines() if patterns.search(line)]
                   for line in hits[:100]:
                       print(line[:240])
           PY
+          test "$decompile_status" -eq 0
       - name: Check Python scripts and unit tests
         run: |
           python3 -m compileall -q scripts tests
