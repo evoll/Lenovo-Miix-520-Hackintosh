@@ -48,7 +48,7 @@ The supplied EFI's `SMCBatteryManager.kext`, `SMCLightSensor.kext` and `SMCSuper
 - `ru.usrsse2.SMCLightSensor`;
 - `ru.joedm.SMCSuperIO`.
 
-These are custom/forked plugin identities bundled alongside the standard `as.vit9696.VirtualSMC`. Their version numbers cannot be compared directly with the plugins shipped in the official VirtualSMC 1.3.8 archive. Do not mix individual SMC plugins from different distributions. Compare their source, dependencies and EC/ALS behavior, then migrate the complete SMC family as one tested unit.
+These are custom/forked plugin identities bundled alongside the standard `as.vit9696.VirtualSMC`. The pinned OCBoot Miix 520 baseline uses the same three custom bundle IDs at version 1.3.8, alongside `VirtualSMC` and `SMCProcessor` 1.3.8. The owner's versions are 1.3.4. This makes the OCBoot 1.3.8 SMC family the best-matched update candidate; do not replace these custom plugins with differently identified copies from an unrelated VirtualSMC archive. Compare their dependencies and EC/ALS behavior, then migrate the complete SMC family as one tested unit.
 
 ## Current official release candidates
 
