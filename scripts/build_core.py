@@ -6,6 +6,59 @@ import shutil
 from pathlib import Path
 from audit_efi import audit
 
+
+def dependency_order(oc, entries):
+    """Return enabled Kernel/Add entries in stable dependency-first order."""
+    active = [entry for entry in entries if entry.get("Enabled", False)]
+    disabled = [entry for entry in entries if not entry.get("Enabled", False)]
+    records = []
+    identifiers = {}
+    for index, entry in enumerate(active):
+        bundle = oc / "Kexts" / entry["BundlePath"]
+        info = bundle / entry["PlistPath"]
+        if not info.is_file():
+            raise ValueError(f"Missing kext plist: {info}")
+        data = plistlib.loads(info.read_bytes())
+        ident = data.get("CFBundleIdentifier")
+        if not ident:
+            raise ValueError(f"Missing CFBundleIdentifier: {info}")
+        if ident in identifiers:
+            raise ValueError(f"Duplicate active bundle identifier: {ident}")
+        identifiers[ident] = index
+        records.append((entry, ident, set(
+            dep for dep in data.get("OSBundleLibraries", {})
+            if not dep.startswith("com.apple.")
+        )))
+
+    dependencies = []
+    for entry, ident, deps in records:
+        missing = deps - identifiers.keys()
+        if missing:
+            raise ValueError(
+                f"{ident}: required non-Apple kext(s) not enabled/present: "
+                + ", ".join(sorted(missing))
+            )
+        dependencies.append(deps)
+
+    # Stable Kahn topological sort: preserve original order among ready nodes.
+    remaining = set(range(len(records)))
+    ordered = []
+    loaded = set()
+    while remaining:
+        ready = [
+            i for i in sorted(remaining)
+            if dependencies[i] <= loaded
+        ]
+        if not ready:
+            cycle = ", ".join(records[i][1] for i in sorted(remaining))
+            raise ValueError(f"Kext dependency cycle: {cycle}")
+        for i in ready:
+            ordered.append(records[i][0])
+            loaded.add(records[i][1])
+            remaining.remove(i)
+    return ordered + disabled
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
@@ -22,6 +75,8 @@ def main():
     for entry in cfg["Kernel"]["Add"]:
         if any(t in entry["BundlePath"].lower() for t in tokens):
             entry["Enabled"] = False
+    # OpenCore loads Kernel/Add in array order. Put enabled dependencies first.
+    cfg["Kernel"]["Add"] = dependency_order(src / "OC", cfg["Kernel"]["Add"])
     # Keep baseline ACPI and graphics intact until hardware validation.
     shutil.copytree(src, dst)
     (dst / "OC/config.plist").write_bytes(plistlib.dumps(cfg, sort_keys=False))
@@ -31,6 +86,7 @@ def main():
     print("Private test candidate only. Do not publish: SMBIOS identifiers retained.")
     print("Run matching ocvalidate before attempting boot.")
     raise SystemExit(bool(errors))
+
 
 if __name__ == "__main__":
     main()
