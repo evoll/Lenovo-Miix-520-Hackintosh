@@ -44,7 +44,7 @@ class AcpiInventoryTests(unittest.TestCase):
             source.mkdir()
             aml = source / "SSDT-TEST.aml"
             dat = source / "DSDT-TEST.dat"
-            payload = b"private-aml-fixture"
+            payload = b"SSDT-private-aml-fixture"
             aml.write_bytes(payload)
             dat.write_bytes(b"DSDT-private-dsdt-fixture")
             (source / "FACP.dat").write_bytes(b"FACP-private-fadt-fixture")
@@ -68,7 +68,7 @@ class AcpiInventoryTests(unittest.TestCase):
             base = Path(tmp)
             source = base / "ACPI"
             source.mkdir()
-            (source / "SSDT-TEST.dat").write_bytes(b"fixture")
+            (source / "SSDT-TEST.dat").write_bytes(b"SSDT-fixture")
             iasl = self.make_fake_iasl(base)
             output = base / "report.json"
             env = os.environ.copy()
