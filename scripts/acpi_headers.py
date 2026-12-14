@@ -28,7 +28,7 @@ def parse_table(path):
     signature = data[:4].decode("ascii", errors="replace")
     length = struct.unpack_from("<I", data, 4)[0]
     revision, checksum = data[8], data[9]
-    oem_id = data[10:16].decode("ascii", errors="replace").rstrip("\\x00 ")
+    oem_id = data[10:16].decode("ascii", errors="replace").rstrip("\x00 ")
     table_id = data[16:24].decode("ascii", errors="replace").rstrip("\\x00 ")
     oem_revision = struct.unpack_from("<I", data, 24)[0]
     creator_id = data[28:32].decode("ascii", errors="replace")
@@ -91,7 +91,7 @@ def main():
     result = inventory(root)
     if not result["files_found"]:
         parser.error(f"No .aml/.dat ACPI table files found under {root}")
-    rendered = json.dumps(result, indent=2) + "\\n"
+    rendered = json.dumps(result, indent=2) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as handle:
