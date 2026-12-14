@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | CPU | Intel Core i7-8550U | Unverified | Kaby Lake Refresh; investigate XCPM. |
 | RAM | 16 GB | Inventory | Reported by owner. |
-| Graphics | Intel UHD 620 | Unverified | Validate framebuffer, internal eDP and Metal. |
+| Graphics | Intel UHD 620 | Unverified | Owner Sonoma source uses `AAPL,ig-platform-id=0000C087` + `device-id=16590000`, matching current Dortania OpenCore Kaby Lake-R UHD 620 guidance. Connector map, DVMT and Metal remain unverified. |
 | Display | 12.2-inch 1920×1200 | Unverified | Confirm EDID, connector and backlight. |
 | Storage | NVMe, model TBD | Unverified | Check SSD firmware and IONVMeFamily. |
 | Audio | Codec TBD (ALC298 candidate) | Unverified | Confirm codec ID and layout before setting AppleALC. |
