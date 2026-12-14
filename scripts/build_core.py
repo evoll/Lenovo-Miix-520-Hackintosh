@@ -101,6 +101,9 @@ def main():
     for entry in cfg["Kernel"]["Add"]:
         if any(t in entry["BundlePath"].lower() for t in tokens):
             entry["Enabled"] = False
+    # Normalize known binary GPU properties in the candidate only; source is untouched.
+    for change in normalize_hex_device_properties(cfg):
+        print(change)
     # OpenCore loads Kernel/Add in array order. Put enabled dependencies first.
     cfg["Kernel"]["Add"] = dependency_order(src / "OC", cfg["Kernel"]["Add"])
     # Keep baseline ACPI and graphics intact until hardware validation.
