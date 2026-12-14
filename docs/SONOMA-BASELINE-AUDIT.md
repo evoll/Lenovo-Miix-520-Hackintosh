@@ -79,6 +79,20 @@ The supplied config sets `AAPL,ig-platform-id` to `0000C087` and `device-id` to 
 
 The pinned OCBoot Miix 520 baseline uses `AAPL,ig-platform-id=00001659` and `device-id=16590000`. Its published hardware is i5-8250U, 8 GB, BIOS 6NCN39WW, WDC SN520 and Broadcom BCM94352HMB; its touchscreen could not be verified because the test unit had a damaged display flex cable. That differs from this project's recorded i7-8550U / 16 GB / Intel BE200 target. The OCBoot profile is useful as a clean Sequoia/OpenCore 1.0.8 core, but its graphics, USB map, Wi-Fi and ACPI must not replace the owner's device-specific settings without evidence.
 
+## Reproducing the private candidate check
+
+On a local machine with Python 3:
+
+```sh
+unzip EFI_Miix520_Sonoma144_Work_26102024.zip -d ~/miix520-private/source
+python3 scripts/build_core.py \
+  ~/miix520-private/source/EFI_Miix520_Sonoma144_Work_26102024/EFI \
+  ~/miix520-private/candidate --sort-kexts
+python3 scripts/audit_efi.py ~/miix520-private/candidate --kernel 24.0.0
+```
+
+Keep both directories private: the candidate retains the source SMBIOS identity values. This command makes a static candidate only; it does not replace the old OpenCore binaries, migrate the plist to the 1.0.8 schema, compile/review the AML, or establish that the candidate boots Sequoia. Do not copy it to the device EFI partition.
+
 ## Current reproducible checks
 
 The updated candidate tooling:
