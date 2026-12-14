@@ -11,6 +11,7 @@ import argparse
 import json
 import re
 import shutil
+import hashlib
 import subprocess
 import tempfile
 from pathlib import Path
@@ -63,8 +64,11 @@ def main():
             text=True, capture_output=True, check=False
         )
         generated = target if target.exists() else target.with_suffix(".dsl")
+        digest = hashlib.sha256(aml.read_bytes()).hexdigest()
         record = {
             "file": aml.relative_to(root).as_posix(),
+            "size_bytes": aml.stat().st_size,
+            "sha256": digest,
             "decompile_returncode": proc.returncode,
             "decompiled": generated.is_file(),
             "iasl_output": (proc.stdout + proc.stderr)[-4000:],
@@ -78,10 +82,14 @@ def main():
         records.append(record)
 
     report = {
+        "schema_version": 1,
         "input_directory": str(root),
         "iasl": subprocess.run([iasl, "-v"], text=True, capture_output=True).stdout.strip(),
         "files_found": len(aml_files),
         "files_decompiled": sum(r["decompiled"] for r in records),
+        "files_decompile_exit_zero": sum(
+            r["decompiled"] and r["decompile_returncode"] == 0 for r in records
+        ),
         "records": records,
         "limitations": [
             "Inventory only; does not prove ACPI correctness or hardware compatibility.",
@@ -95,7 +103,10 @@ def main():
         handle.write("\n")
     print(f"Found {len(aml_files)} AML files; decompiled {report['files_decompiled']}.")
     print(f"Private inventory written to {args.output}")
-    return 0 if report["files_decompiled"] == len(aml_files) else 2
+    return 0 if (
+        report["files_decompiled"] == len(aml_files)
+        and report["files_decompile_exit_zero"] == len(aml_files)
+    ) else 2
 
 
 if __name__ == "__main__":
