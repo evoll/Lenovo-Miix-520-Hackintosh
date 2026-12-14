@@ -62,6 +62,24 @@ jobs:
           set -e
           echo "SSDT-only acpiexec smoke-test exit: $acpiexec_status (no OEM DSDT supplied; diagnostic only)"
           grep -Ei 'AE_[A-Z_]+|ACPI Error|Error|Warning|already exists|duplicate|namespace' "$RUNNER_TEMP/acpiexec-ssdt-only.log" | head -100 || true
+          filtered="$RUNNER_TEMP/acpi-deduplicated"
+          mkdir -p "$filtered"
+          for table in "$acpi"/*.aml; do
+            case "$(basename "$table")" in
+              SSDT-ALS0.aml|SSDT-USBX.aml) continue ;;
+            esac
+            cp "$table" "$filtered/"
+          done
+          set +e
+          acpiexec -l -di -b "quit" "$filtered"/*.aml > "$RUNNER_TEMP/acpiexec-deduplicated.log" 2>&1
+          dedup_status=$?
+          set -e
+          echo "Deduplicated SSDT-only acpiexec exit: $dedup_status (no OEM DSDT supplied)"
+          if grep -q "AE_ALREADY_EXISTS" "$RUNNER_TEMP/acpiexec-deduplicated.log"; then
+            grep -E "AE_ALREADY_EXISTS|Failure creating named object" "$RUNNER_TEMP/acpiexec-deduplicated.log"
+            exit 1
+          fi
+          echo "No duplicate namespace-object errors after omitting the two redundant tables."
       - name: Inspect published BE200 Sequoia Fix31 package
         run: |
           set -euo pipefail
