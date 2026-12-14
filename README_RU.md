@@ -13,6 +13,6 @@
 4. Исследование Fibocom L850-GL: PCIe/USB, LTE и GNSS.
 5. Версионируемые Release/Debug сборки с автоматической проверкой.
 
-Смотрите [матрицу совместимости](COMPATIBILITY.md), [аудит исходной Sonoma EFI](docs/SONOMA-BASELINE-AUDIT.md), [план](ROADMAP.md) и [источники](docs/SOURCES.md).
+Смотрите [матрицу совместимости](COMPATIBILITY.md), [аудит исходной Sonoma EFI](docs/SONOMA-BASELINE-AUDIT.md), [аудит kext и миграции](docs/KEXT-MIGRATION-AUDIT.md), [план](ROADMAP.md) и [источники](docs/SOURCES.md).
 
 **Важно:** для достоверной EFI нужны дамп ACPI, версия BIOS, модель SSD и идентификаторы PCI/USB с реального устройства. Не публикуйте уникальные SMBIOS, серийные номера и IMEI. Создайте резервные копии Windows и раздела EFI. Лицензия Apple ограничивает использование macOS на устройствах сторонних производителей.
