@@ -66,6 +66,12 @@ These upstream machines are not identical to the project inventory's i7-8550U ta
 
 The two upstream configs disagree on whether `MIIX520_FPNT.aml` should be enabled. Do not toggle it solely from its filename or the older README comment; decompile the AML and compare the actual BIOS/DSDT before deciding. Likewise, the supplied `VoodooI2CHID.kext` contains the Multitouch HID Event Driver personality. The 2020 upstream README advised removing it for a touchpad/touchscreen conflict, while the 2023 derivative reports that conflict fixed. Preserve the current kext unchanged until testing the actual digitizer and type-cover trackpad together.
 
+### Graphics profile and OCBoot baseline divergence
+
+The supplied config sets `AAPL,ig-platform-id` to `0000C087` and `device-id` to `16590000`. The current Dortania Clover laptop guide lists `0000C087` for UHD 620 and recommends `87C00000` as its device-id value, while the older legacy laptop guide lists `16590000` as a recommended UHD 620 device-id with the same platform-id. The supplied profile therefore matches the legacy device-id choice, not the current guide's device-id recommendation. Do not silently change this pair: retain both values in the private candidate until the actual iGPU PCI ID, BIOS DVMT allocation, connector mapping and boot behavior are checked.
+
+The pinned OCBoot Miix 520 baseline uses `AAPL,ig-platform-id=00001659` and `device-id=16590000`. Its published hardware is i5-8250U, 8 GB, BIOS 6NCN39WW, WDC SN520 and Broadcom BCM94352HMB; its touchscreen could not be verified because the test unit had a damaged display flex cable. That differs from this project's recorded i7-8550U / 16 GB / Intel BE200 target. The OCBoot profile is useful as a clean Sequoia/OpenCore 1.0.8 core, but its graphics, USB map, Wi-Fi and ACPI must not replace the owner's device-specific settings without evidence.
+
 ## Current reproducible checks
 
 The updated candidate tooling:
