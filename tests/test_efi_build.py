@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from audit_efi import active, version
+from build_core import dependency_order
 
 
 class KernelVersionTests(unittest.TestCase):
@@ -53,6 +54,54 @@ class BuildCoreTests(unittest.TestCase):
             self.assertTrue(original["Kernel"]["Add"][1]["Enabled"])
             self.assertFalse(candidate["Kernel"]["Add"][1]["Enabled"])
             self.assertTrue(candidate["Kernel"]["Add"][0]["Enabled"])
+
+
+    def test_dependency_order_moves_plugins_before_parent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            oc = Path(tmp)
+            entries = []
+            specs = [
+                ("VoodooI2C.kext", "com.alexandred.VoodooI2C",
+                 ["com.alexandred.VoodooI2CServices", "org.coolstar.VoodooGPIO"]),
+                ("VoodooGPIO.kext", "org.coolstar.VoodooGPIO", []),
+                ("VoodooI2CServices.kext", "com.alexandred.VoodooI2CServices", []),
+            ]
+            for name, ident, deps in specs:
+                bundle = oc / "Kexts" / name / "Contents"
+                bundle.mkdir(parents=True)
+                info = {
+                    "CFBundleIdentifier": ident,
+                    "OSBundleLibraries": {dep: "1.0" for dep in deps},
+                }
+                (bundle / "Info.plist").write_bytes(plistlib.dumps(info))
+                entries.append({
+                    "Enabled": True,
+                    "BundlePath": name,
+                    "PlistPath": "Contents/Info.plist",
+                })
+            ordered = dependency_order(oc, entries)
+            self.assertEqual(
+                [item["BundlePath"] for item in ordered],
+                ["VoodooGPIO.kext", "VoodooI2CServices.kext", "VoodooI2C.kext"],
+            )
+
+    def test_dependency_order_rejects_missing_enabled_dependency(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            oc = Path(tmp)
+            bundle = oc / "Kexts" / "NeedsOther.kext" / "Contents"
+            bundle.mkdir(parents=True)
+            info = {
+                "CFBundleIdentifier": "example.NeedsOther",
+                "OSBundleLibraries": {"example.Missing": "1.0"},
+            }
+            (bundle / "Info.plist").write_bytes(plistlib.dumps(info))
+            entries = [{
+                "Enabled": True,
+                "BundlePath": "NeedsOther.kext",
+                "PlistPath": "Contents/Info.plist",
+            }]
+            with self.assertRaisesRegex(ValueError, "not enabled/present"):
+                dependency_order(oc, entries)
 
 
 if __name__ == "__main__":
