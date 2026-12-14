@@ -37,11 +37,11 @@ In the source `Kernel/Add`, `VoodooI2C.kext` is listed before its declared non-A
 - `org.coolstar.VoodooGPIO`;
 - `com.alexandred.VoodooI2CServices`.
 
-The local dependency audit reproduces this as a load-order finding. The candidate builder now performs a stable topological ordering of enabled kexts and rejects missing dependencies or cycles. This changes only the candidate config; the original EFI remains untouched.
+The local dependency audit reproduces this as a load-order finding. The candidate builder now offers `--sort-kexts`, which performs a stable topological ordering of enabled kexts and rejects missing dependencies or cycles. It is opt-in so the validated OCBoot baseline's existing order is preserved. Use it for this Sonoma source candidate; the original EFI remains untouched.
 
 ### 2. Framebuffer connector 2 property type
 
-The source stores `framebuffer-con2-alldata` as a plist String containing a hex-looking byte sequence, while the corresponding connector 1 property and the other binary framebuffer properties are plist Data. The candidate builder now converts only unambiguous hex strings for a small allowlist of known binary iGPU properties into plist Data. Malformed strings fail closed. The source config is not modified.
+The source stores `framebuffer-con2-alldata` as a plist String containing a hex-looking byte sequence, while the corresponding connector 1 property and the other binary framebuffer properties are plist Data. The candidate builder converts only unambiguous hex strings for a small allowlist of known binary iGPU properties into plist Data. Malformed strings fail closed. The source config is not modified.
 
 ### 3. ACPI provenance and scope
 
@@ -72,7 +72,7 @@ The updated candidate tooling:
 - checks referenced ACPI and UEFI driver files;
 - checks active kext bundle paths, executable paths, duplicate identifiers and dependency order;
 - checks known binary iGPU property types;
-- reorders enabled kexts by declared dependencies without modifying the source;
+- optionally reorders enabled kexts by declared dependencies with `--sort-kexts`;
 - normalizes only unambiguous hex-string values for known binary framebuffer properties in the candidate.
 
 This is static inventory and configuration hygiene only. It is not a matching `ocvalidate` result for the supplied config, an ACPI compile result, or a hardware boot test. The next required inputs are the device's exact BIOS version, a fresh ACPI dump, PCI/USB inventory, SSD model, and confirmation of which Sonoma functions were actually working.
