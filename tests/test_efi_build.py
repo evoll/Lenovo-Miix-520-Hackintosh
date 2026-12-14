@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from audit_efi import active, version, audit
-from build_core import dependency_order, normalize_hex_device_properties
+from build_core import dependency_order, normalize_hex_device_properties, disable_duplicate_olarila_tables
 
 
 class KernelVersionTests(unittest.TestCase):
@@ -55,6 +55,49 @@ class BuildCoreTests(unittest.TestCase):
             self.assertFalse(candidate["Kernel"]["Add"][1]["Enabled"])
             self.assertTrue(candidate["Kernel"]["Add"][0]["Enabled"])
 
+
+
+    def test_olarila_dedup_disables_only_hash_verified_duplicate_tables(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            acpi = source / "OC" / "ACPI"
+            acpi.mkdir(parents=True)
+            payloads = {
+                "SSDT-OLARILA-MOBILE.aml": b"verified-olarila",
+                "SSDT-ALS0.aml": b"verified-als0",
+                "SSDT-USBX.aml": b"verified-usbx",
+            }
+            expected = {}
+            for name, payload in payloads.items():
+                (acpi / name).write_bytes(payload)
+                expected[name] = hashlib.sha256(payload).hexdigest()
+            config = {"ACPI": {"Add": [
+                {"Path": name, "Enabled": True} for name in payloads
+            ]}}
+            changes = disable_duplicate_olarila_tables(source, config, expected)
+            states = {e["Path"]: e["Enabled"] for e in config["ACPI"]["Add"]}
+            self.assertTrue(states["SSDT-OLARILA-MOBILE.aml"])
+            self.assertFalse(states["SSDT-ALS0.aml"])
+            self.assertFalse(states["SSDT-USBX.aml"])
+            self.assertEqual(len(changes), 2)
+
+    def test_olarila_dedup_fails_closed_on_hash_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            acpi = source / "OC" / "ACPI"
+            acpi.mkdir(parents=True)
+            names = ("SSDT-OLARILA-MOBILE.aml", "SSDT-ALS0.aml", "SSDT-USBX.aml")
+            for name in names:
+                (acpi / name).write_bytes(b"not-the-reviewed-table")
+            config = {"ACPI": {"Add": [
+                {"Path": name, "Enabled": True} for name in names
+            ]}}
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                disable_duplicate_olarila_tables(
+                    source, config, {name: "0" * 64 for name in names}
+                )
+            self.assertTrue(all(e["Enabled"] for e in config["ACPI"]["Add"]))
 
     def test_dependency_order_moves_nested_plugins_before_parent(self):
         with tempfile.TemporaryDirectory() as tmp:
