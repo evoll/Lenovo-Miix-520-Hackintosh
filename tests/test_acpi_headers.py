@@ -14,8 +14,8 @@ def make_table(signature="SSDT", oem="EVOLL ", table="TEST    ", payload=b"AML")
     header[0:4] = signature.encode("ascii")
     struct.pack_into("<I", header, 4, 36 + len(payload))
     header[8] = 2
-    header[10:16] = oem.encode("ascii")
-    header[16:24] = table.encode("ascii")
+    header[10:16] = oem.encode("ascii").ljust(6, b"\\0")[:6]
+    header[16:24] = table.encode("ascii").ljust(8, b"\\0")[:8]
     struct.pack_into("<I", header, 24, 1)
     header[28:32] = b"INTL"
     struct.pack_into("<I", header, 32, 0x20260101)
@@ -103,10 +103,10 @@ class AcpiHeaderTests(unittest.TestCase):
     def test_short_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "short.aml"
-            path.write_bytes(b"SSDT")
+            path.write_bytes(b"SSDT" + b"\\0" * 12)
             result = parse_table(path)
             self.assertFalse(result["valid"])
-            self.assertIn("shorter than ACPI header (36 bytes)", result["errors"])
+            self.assertIn("shorter than standard ACPI header (36 bytes)", result["errors"])
 
 
 if __name__ == "__main__":
