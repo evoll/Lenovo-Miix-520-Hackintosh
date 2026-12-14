@@ -5,7 +5,7 @@
 - [x] Add source links and unverified compatibility matrix.
 - [ ] Obtain actual BIOS version, PCI/USB IDs, SSD model, ACPI dumps.
 - [ ] Audit existing Lenovo Miix 520 OpenCore EFI provenance and patches.
-- [ ] Build minimal Sequoia recovery EFI from official OpenCore release.
+- [x] Build an ephemeral Sequoia Core candidate from the pinned OCBoot baseline; matching OpenCore 1.0.8 ocvalidate passes in CI.\n- [ ] Merge the owner's Sonoma hardware-specific configuration into Core; this is not yet done.
 - [ ] Validate config with matching `ocvalidate` and perform cold-boot tests.
 
 ## 0.2.0 — Core system
