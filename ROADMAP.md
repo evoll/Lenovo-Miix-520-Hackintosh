@@ -21,7 +21,7 @@
 - [ ] Power button, lid state, hotplug and sleep/resume.
 
 ## 0.4.0 — Radios and connectivity
-- [ ] Test BE200 Sequoia-specific AirportItlwm and Bluetooth drivers.
+- [x] Identify current BE200 Sequoia Fix31 package and verify its Info.plist match for PCI ID 8086:272B.\n- [ ] Test BE200 Sequoia Wi-Fi and Bluetooth on the actual device; capture PCI and USB IDs first.
 - [ ] Research L850-GL interface mode; test LTE without untrusted firmware changes.
 - [ ] Investigate GNSS, AirDrop and continuity limitations.
 
