@@ -30,9 +30,11 @@ def merge(sample, old, path="", changes=None):
                 changes.append(f"REVIEW REMOVED KEY: {path}/{key}")
         return result
     if isinstance(sample, list) and isinstance(old, list):
+        # OpenCore arrays contain heterogeneous entries and must not be
+        # migrated by applying the first element as a universal template.
+        # Preserve them exactly and require explicit per-entry review.
         if sample and isinstance(sample[0], dict):
-            return [merge(sample[0], item, path + "[]", changes)
-                    for item in old]
+            changes.append(f"REVIEW ARRAY SCHEMA: {path} (preserved original entries)")
         return copy.deepcopy(old)
     if type(sample) is not type(old):
         changes.append(f"TYPE MISMATCH: {path}; retained sample default")
