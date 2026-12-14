@@ -187,6 +187,17 @@ python3 scripts/audit_efi.py ~/miix520-private/candidate --kernel 24.0.0
 
 Keep both directories private: the candidate retains the source SMBIOS identity values. This command makes a static candidate only; it does not replace the old OpenCore binaries, migrate the plist to the 1.0.8 schema, compile/review the AML, or establish that the candidate boots Sequoia. Do not copy it to the device EFI partition.
 
+For a separate candidate variant that also disables the two hash-verified duplicate ACPI entries, add `--deduplicate-olarila-acpi`:
+
+```sh
+python3 scripts/build_core.py \
+  ~/miix520-private/source/EFI_Miix520_Sonoma144_Work_26102024/EFI \
+  ~/miix520-private/candidate-acpi-deduplicated \
+  --sort-kexts --deduplicate-olarila-acpi
+```
+
+This variant is for comparison and namespace diagnostics only. It is not a recommendation to replace the owner's current Sonoma EFI until the exact firmware DSDT has been collected and the full table set tested.
+
 ## Current reproducible checks
 
 The updated candidate tooling:
