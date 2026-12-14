@@ -14,6 +14,18 @@ Keep an untouched copy of every original file. Record SHA-256 hashes and the cap
 
 ## AML inventory
 
+On Linux, install ACPICA tools and dump the firmware tables as separate binary files:
+
+```sh
+sudo apt install acpica-tools
+mkdir -p ~/miix520-acpi-dump
+cd ~/miix520-acpi-dump
+sudo acpidump -b
+```
+
+`acpidump -b` commonly produces `.dat` files such as `dsdt.dat` and `ssdt*.dat`. The inventory tools accept both `.dat` and `.aml` extensions; do not rename or modify the original captures.
+
+
 Before decompilation, the offline header utility can check table signatures, declared lengths, checksums, duplicate table identities and SHA-256 fingerprints without interpreting AML:
 
 ```sh
