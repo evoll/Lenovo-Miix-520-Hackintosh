@@ -91,6 +91,13 @@ jobs:
           python3 scripts/merge_miix_hardware.py "$RUNNER_TEMP/hardware" "$src" "$RUNNER_TEMP/merged"
           "$validator" "$RUNNER_TEMP/merged/OC/config.plist" > "$RUNNER_TEMP/merged-validation.log" 2>&1 || { echo 'ocvalidate failed for selective hardware merge:'; cat "$RUNNER_TEMP/merged-validation.log"; exit 1; }
           echo 'Selective owner hardware merge passed static audit and matching ocvalidate; private SMBIOS not copied.'
+      - name: Archive matching OpenCore 1.0.8 validator
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencore-1.0.8-ocvalidate-linux
+          path: ${{ runner.temp }}/oc/Utilities/ocvalidate/ocvalidate.linux
+          if-no-files-found: warn
+          retention-days: 7
       - name: Remove private candidate
         if: always()
         run: rm -rf "$RUNNER_TEMP/core" "$RUNNER_TEMP/merged" "$RUNNER_TEMP/hardware" "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/baseline.7z" "$RUNNER_TEMP/validation.log" "$RUNNER_TEMP/merged-validation.log" "$RUNNER_TEMP/archive-test.log" "$RUNNER_TEMP/extract.log"
