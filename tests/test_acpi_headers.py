@@ -103,7 +103,7 @@ class AcpiHeaderTests(unittest.TestCase):
     def test_short_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "short.aml"
-            path.write_bytes(b"SSDT" + b"\\0" * 12)
+            path.write_bytes(b"SSDT" + b"\0" * 12)
             result = parse_table(path)
             self.assertFalse(result["valid"])
             self.assertIn("shorter than standard ACPI header (36 bytes)", result["errors"])
