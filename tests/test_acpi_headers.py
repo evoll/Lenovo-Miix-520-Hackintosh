@@ -14,7 +14,7 @@ def make_table(signature="SSDT", oem="EVOLL ", table="TEST    ", payload=b"AML")
     header[0:4] = signature.encode("ascii")
     struct.pack_into("<I", header, 4, 36 + len(payload))
     header[8] = 2
-    header[10:16] = oem.encode("ascii").ljust(6, b"\\0")[:6]
+    header[10:16] = oem.encode("ascii").ljust(6, b"\0")[:6]
     header[16:24] = table.encode("ascii").ljust(8, b"\\0")[:8]
     struct.pack_into("<I", header, 24, 1)
     header[28:32] = b"INTL"
