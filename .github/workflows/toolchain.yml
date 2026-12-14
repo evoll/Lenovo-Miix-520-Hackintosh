@@ -43,7 +43,7 @@ jobs:
           import json, pathlib, re, sys
           report = json.loads(pathlib.Path(sys.argv[1]).read_text())
           print(f"AML decompiled: {report['files_decompiled']}/{report['files_found']}; iasl exit-zero: {report['files_decompile_exit_zero']}")
-          patterns = re.compile(r'\\b(?:DefinitionBlock|External|Scope|Device|Method|OperationRegion)\\s*\\(|\\b(?:_HID|_CID|_STA|_CRS|_PRW|_PTS|_WAK|_DSM|_INI|_OSI)\\b|WCOM513[BCDEF]|OCOC513F|SYNA8005|USBX|PNLF')
+          patterns = re.compile(r'\b(?:DefinitionBlock|External|Scope|Device|Method|OperationRegion)\s*\(|\b(?:_HID|_CID|_STA|_CRS|_PRW|_PTS|_WAK|_DSM|_INI|_OSI)\b|WCOM513[BCDEF]|OCOC513F|SYNA8005|USBX|PNLF')
           for item in report['records']:
               path = pathlib.Path(item.get('dsl_file') or '')
               print(f"--- {item['file']} (return={item['decompile_returncode']})")
