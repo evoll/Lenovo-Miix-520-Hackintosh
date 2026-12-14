@@ -84,7 +84,7 @@ class AcpiInventoryTests(unittest.TestCase):
             base = Path(tmp)
             source = base / "ACPI"
             source.mkdir()
-            (source / "SSDT-TEST.dat").write_bytes(b"fixture")
+            (source / "SSDT-TEST.dat").write_bytes(b"SSDT-fixture")
             iasl = self.make_fake_iasl(base)
             output = base / "report.json"
             output.write_text("keep", encoding="utf-8")
