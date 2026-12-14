@@ -29,7 +29,7 @@ def parse_table(path):
     length = struct.unpack_from("<I", data, 4)[0]
     revision, checksum = data[8], data[9]
     oem_id = data[10:16].decode("ascii", errors="replace").rstrip("\x00 ")
-    table_id = data[16:24].decode("ascii", errors="replace").rstrip("\\x00 ")
+    table_id = data[16:24].decode("ascii", errors="replace").rstrip("\x00 ")
     oem_revision = struct.unpack_from("<I", data, 24)[0]
     creator_id = data[28:32].decode("ascii", errors="replace")
     creator_revision = struct.unpack_from("<I", data, 32)[0]
