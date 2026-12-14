@@ -6,7 +6,10 @@
 - [ ] Obtain actual BIOS version, PCI/USB IDs, SSD model, ACPI dumps.
 - [x] Inspect the owner-provided Sonoma EFI archive locally and publish a sanitized audit; retain all unique identifiers privately.
 - [x] Add private AML inventory/decompilation utility and documented ACPI review procedure.
-- [x] Verify all seven owner SSDTs are byte-identical to the Louniss Ventura EFI; validate ACPI headers, lengths and checksums.\n- [x] Successfully decompile the exact same seven AML binaries with iASL 20251212; record wildcard ACPI patch scope and potential duplicate USBX/ALS0 namespace declarations.\n- [x] Confirm `AE_ALREADY_EXISTS` collisions for duplicate ALS0/USBX tables in SSDT-only ACPICA loading; add hash-gated candidate-only deduplication.\n- [ ] Complete semantic AML/namespace review and audit existing OpenCore patches against the exact BIOS.
+- [x] Verify all seven owner SSDTs are byte-identical to the Louniss Ventura EFI; validate ACPI headers, lengths and checksums.
+- [x] Successfully decompile the exact same seven AML binaries with iASL 20251212; record wildcard ACPI patch scope and potential duplicate USBX/ALS0 namespace declarations.
+- [x] Confirm `AE_ALREADY_EXISTS` collisions for duplicate ALS0/USBX tables in SSDT-only ACPICA loading; add hash-gated candidate-only deduplication.
+- [ ] Complete semantic AML/namespace review and audit existing OpenCore patches against the exact BIOS.
 - [x] Build an ephemeral Sequoia Core candidate from the pinned OCBoot baseline; matching OpenCore 1.0.8 ocvalidate passes in CI.
 - [ ] Merge the owner's Sonoma hardware-specific configuration into Core; this is not yet done.
 - [ ] Validate config with matching `ocvalidate` and perform cold-boot tests.
@@ -21,7 +24,8 @@
 - [ ] Power button, lid state, hotplug and sleep/resume.
 
 ## 0.4.0 — Radios and connectivity
-- [x] Identify current BE200 Sequoia Fix31 package and verify its Info.plist match for PCI ID 8086:272B.\n- [ ] Test BE200 Sequoia Wi-Fi and Bluetooth on the actual device; capture PCI and USB IDs first.
+- [x] Identify current BE200 Sequoia Fix31 package and verify its Info.plist match for PCI ID 8086:272B.
+- [ ] Test BE200 Sequoia Wi-Fi and Bluetooth on the actual device; capture PCI and USB IDs first.
 - [ ] Research L850-GL interface mode; test LTE without untrusted firmware changes.
 - [ ] Investigate GNSS, AirDrop and continuity limitations.
 
