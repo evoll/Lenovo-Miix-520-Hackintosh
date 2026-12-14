@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from audit_efi import active, version
-from build_core import dependency_order
+from build_core import dependency_order, normalize_hex_device_properties
 
 
 class KernelVersionTests(unittest.TestCase):
@@ -102,6 +102,36 @@ class BuildCoreTests(unittest.TestCase):
             }]
             with self.assertRaisesRegex(ValueError, "not enabled/present"):
                 dependency_order(oc, entries)
+
+
+    def test_hex_framebuffer_string_is_normalized_to_plist_data(self):
+        config = {
+            "DeviceProperties": {
+                "Add": {
+                    "PciRoot(0x0)/Pci(0x2,0x0)": {
+                        "framebuffer-con2-alldata": "<02040a00 00080000 87010000>"
+                    }
+                }
+            }
+        }
+        changes = normalize_hex_device_properties(config)
+        self.assertEqual(
+            config["DeviceProperties"]["Add"]["PciRoot(0x0)/Pci(0x2,0x0)"]
+            ["framebuffer-con2-alldata"],
+            bytes.fromhex("02040a000008000087010000"),
+        )
+        self.assertEqual(len(changes), 1)
+
+    def test_malformed_framebuffer_string_is_rejected(self):
+        config = {
+            "DeviceProperties": {
+                "Add": {
+                    "GPU": {"framebuffer-con2-alldata": "<not-hex>"}
+                }
+            }
+        }
+        with self.assertRaisesRegex(ValueError, "cannot safely convert"):
+            normalize_hex_device_properties(config)
 
 
 if __name__ == "__main__":
