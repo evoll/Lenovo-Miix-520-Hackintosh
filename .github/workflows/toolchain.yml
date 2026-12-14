@@ -56,6 +56,36 @@ jobs:
                       print(line[:240])
           PY
           test "$decompile_status" -eq 0
+      - name: Inspect published BE200 Sequoia Fix31 package
+        run: |
+          set -euo pipefail
+          asset="$RUNNER_TEMP/airportitwmb200-sequoia-fix31.zip"
+          curl --fail --location --retry 3 -o "$asset" https://github.com/Ersiter/Eric-AirportItlwm/releases/download/FIX31-20261109/AirportItlwm-BE200-macOS15-Sequoia-20261109-Fix31-Release.zip
+          sha256sum "$asset"
+          unzip -t "$asset"
+          unzip -q "$asset" -d "$RUNNER_TEMP/airportitwm-be200"
+          python3 - "$RUNNER_TEMP/airportitwm-be200" <<'PY'
+          import pathlib, plistlib, sys
+          root = pathlib.Path(sys.argv[1])
+          matches = 0
+          for info in root.rglob("Info.plist"):
+              try:
+                  data = plistlib.loads(info.read_bytes())
+              except Exception:
+                  continue
+              if data.get("CFBundleIdentifier") == "com.zxystd.AirportItlwm":
+                  matches += 1
+                  print(f"Kext: {info.parent.parent}")
+                  print(f"Version: {data.get('CFBundleVersion')}")
+                  for personality in data.get("IOKitPersonalities", {}).values():
+                      if "IOPCIMatch" in personality:
+                          ids = personality["IOPCIMatch"].split()
+                          print("BE200 8086:272B match:", "0x272b8086" in [x.lower() for x in ids])
+                          print("PCI match count:", len(ids))
+          if not matches:
+              raise SystemExit("No AirportItlwm kext found in published Sequoia package")
+          print(f"AirportItlwm kext entries: {matches}")
+          PY
       - name: Archive public Miix 520 ACPI decompilation
         uses: actions/upload-artifact@v4
         with:
