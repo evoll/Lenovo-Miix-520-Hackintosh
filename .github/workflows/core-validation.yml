@@ -26,7 +26,10 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 -o "$RUNNER_TEMP/baseline.7z" https://github.com/ocboot/Lenovo-MIIX-Hackintosh-EFI/releases/download/latest/Lenovo-Miix-520-12IKB-EFI.7z
-          sha256sum "$RUNNER_TEMP/baseline.7z"
+          actual="$(sha256sum "$RUNNER_TEMP/baseline.7z" | cut -d' ' -f1)"
+          expected="62f47c82db4c9a510b3320843a7ca96f2bc7e8b7a81f5549d624f6c58dd9cc88"
+          echo "Baseline SHA-256: $actual"
+          test "$actual" = "$expected" || { echo "OCBoot baseline changed; review and update the pinned digest intentionally"; exit 1; }
           7z t "$RUNNER_TEMP/baseline.7z" > "$RUNNER_TEMP/archive-test.log"
           7z x -y "-o$RUNNER_TEMP/baseline" "$RUNNER_TEMP/baseline.7z" > "$RUNNER_TEMP/extract.log"
       - name: Build and validate candidate
