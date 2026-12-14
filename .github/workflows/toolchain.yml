@@ -56,6 +56,12 @@ jobs:
                       print(line[:240])
           PY
           test "$decompile_status" -eq 0
+          set +e
+          acpiexec -l -di -b "quit" "$acpi"/*.aml > "$RUNNER_TEMP/acpiexec-ssdt-only.log" 2>&1
+          acpiexec_status=$?
+          set -e
+          echo "SSDT-only acpiexec smoke-test exit: $acpiexec_status (no OEM DSDT supplied; diagnostic only)"
+          grep -Ei 'AE_[A-Z_]+|ACPI Error|Error|Warning|already exists|duplicate|namespace' "$RUNNER_TEMP/acpiexec-ssdt-only.log" | head -100 || true
       - name: Inspect published BE200 Sequoia Fix31 package
         run: |
           set -euo pipefail
