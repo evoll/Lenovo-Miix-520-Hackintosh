@@ -106,6 +106,18 @@ A printable string scan (not a substitute for AML decompilation) exposed useful 
 
 Do not infer that the fingerprint sensor, touch pressure, camera, or sleep works from these names. The AMLs still require full `iasl` decompilation and namespace review against a fresh dump from the owner's actual BIOS.
 
+### ACPI configuration delta versus the exact AML source repository
+
+The Louniss public config enables the same seven AML tables, in the same order, but its `ACPI/Patch` array is empty. The owner's Sonoma config enables six of ten binary ACPI patches:
+1. battery method byte-pattern patch;
+2. TIMR IRQ 0 patch;
+3. RTC IRQ 8 patch;
+4. HPET `_CRS` to `XCRS` rename;
+5. global `_OSI` to `XOSI` rename;
+6. GPRW method rename to XPRW (one match).
+
+The other four owner patches (`_DSM`, SAT0, LPC, and EC `_REG`) are disabled. The enabled patches are therefore not part of the public Louniss AML/config baseline even though all seven AML binaries are identical. Treat these six patches as owner-Sonoma-specific deltas; do not copy them into the Sequoia candidate until the actual firmware DSDT and SSDTs confirm each find pattern, target method and intended effect. In particular, global `_OSI` renaming changes OS detection throughout the namespace and must be checked against every loaded SSDT. The GPRW rename also needs to be evaluated together with the custom `SSDT-GPRW.aml`.
+
 ## Reproducing the private candidate check
 
 On a local machine with Python 3:
