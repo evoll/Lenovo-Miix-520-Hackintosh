@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read ACPI table headers and verify lengths/checksums without decompiling AML."""
+"""Read ACPI table headers and verify lengths/checksums without decompiling AML/DAT tables."""
 import argparse
 import hashlib
 import json
