@@ -55,6 +55,17 @@ The initial Sequoia core profile must not assume the source's AirportItlwm or In
 
 The source enables both `Ext4Dxe.efi` and `ext4_x64.efi`; their provenance and whether both are needed should be checked. Legacy or experimental items such as `USBInjectAll.kext`, `XHCI-unsupported.kext`, and the custom RTC/HPET/GPRW patches must not be blindly carried forward. The disabled source entries remain disabled unless device evidence justifies otherwise.
 
+## Comparison with upstream Miix 520 work
+
+Two upstream references were checked against this archive:
+
+- [acai66/lenovo-miix-520-hackintosh](https://github.com/acai66/lenovo-miix-520-hackintosh) documents an i5-8250U / UHD 620 / 16 GB / ALC298 configuration and BIOS 6NCN35WW. Its README reports touchscreen and active stylus support, but no I2C pressure sensitivity, camera, or fingerprint support. It documents historical touchscreen/touchpad coexistence and detachable-keyboard wake issues. Its OpenCore config has `MIIX520_FPNT.aml` disabled and describes it as a Windows fingerprint fix after BIOS updates.
+- [louniss/lenovo-miix-520-ventura](https://github.com/louniss/lenovo-miix-520-ventura) documents an i5-8250U / UHD 620 / 8 GB / ALC298 / Intel 8265 configuration and BIOS 6NCN39WW. Its v3.0 README reports macOS 13.5 Beta 2; says the touchscreen/touchpad and type-cover wake issues were resolved by 31 May 2023; and still lists lid-close sleep, I2C pressure sensitivity, camera, and fingerprint as not working. Its config uses the same seven AML filenames found in the supplied archive and enables `MIIX520_FPNT.aml`.
+
+These upstream machines are not identical to the project inventory's i7-8550U target. The BIOS revisions also differ. This is evidence that the supplied archive descends from the louniss configuration family, not proof that every SSDT or patch matches the owner's firmware.
+
+The two upstream configs disagree on whether `MIIX520_FPNT.aml` should be enabled. Do not toggle it solely from its filename or the older README comment; decompile the AML and compare the actual BIOS/DSDT before deciding. Likewise, the supplied `VoodooI2CHID.kext` contains the Multitouch HID Event Driver personality. The 2020 upstream README advised removing it for a touchpad/touchscreen conflict, while the 2023 derivative reports that conflict fixed. Preserve the current kext unchanged until testing the actual digitizer and type-cover trackpad together.
+
 ## Current reproducible checks
 
 The updated candidate tooling:
