@@ -1,0 +1,47 @@
+# ACPI collection and review procedure
+
+This procedure prepares a private inventory for the Lenovo Miix 520. No owner-specific AML, DSDT, SSDT, IORegistry dump, SMBIOS data or serial number belongs in this public repository.
+
+## Required private inputs
+
+Collect from the exact machine and BIOS revision:
+- full ACPI table dump (DSDT and every SSDT) from a native boot environment;
+- BIOS version and settings relevant to graphics, USB, virtualization and sleep;
+- PCI device inventory and USB topology;
+- existing working Sonoma EFI archive, including config.plist, ACPI, kext versions and USB map.
+
+Keep an untouched copy of every original file. Record SHA-256 hashes and the capture date. Do not mix dumps from different BIOS versions.
+
+## AML inventory
+
+Install ACPICA tools (package `acpica-tools` on Ubuntu), then run:
+
+```sh
+python3 scripts/acpi_inventory.py /private/path/ACPI \
+  --output /private/path/acpi-inventory.json \
+  --dsl-dir /private/path/decompiled
+```
+
+Without `--dsl-dir`, the DSL files are temporary and removed when the command exits; provide it to retain a private decompilation. The script does not modify input AML.
+
+Review:
+1. DefinitionBlock signature, OEM ID/table ID and revision.
+2. Namespace scopes and duplicate device paths.
+3. External declarations and unresolved references.
+4. Existing `_STA`, `_CRS`, `_DSM`, `_PRW`, `_PTS`, `_WAK`, `_OSI` methods.
+5. EC, I2C, GPIO, USB, battery, backlight, touch digitizer and power resources.
+6. Existing patches and SSDTs before considering any new override.
+
+## Merge policy
+
+- Do not copy all SSDTs from OCBoot and Sonoma into one EFI.
+- Do not apply generic renames until the actual namespace and references are inspected.
+- Prefer the minimum number of device-specific SSDTs.
+- Compile every changed DSL with the same ACPICA toolchain and inspect warnings.
+- Compare the resulting namespace and patch effects with the unmodified firmware tables.
+- Validate OpenCore config with the exact matching `ocvalidate`.
+- Test from external USB with a known-good recovery EFI available.
+
+## Current limitation
+
+The repository currently has no owner-specific ACPI dump or working Sonoma EFI archive available in its tracked files. The inventory tool and CI are ready, but no hardware-specific ACPI merge has been performed or claimed.
