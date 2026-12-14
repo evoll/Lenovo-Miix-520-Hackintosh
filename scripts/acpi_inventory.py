@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inventory and decompile private ACPI AML files without modifying them.
+"""Inventory and decompile private ACPI table binaries without modifying them.
 
 Example:
   python3 scripts/acpi_inventory.py /path/to/ACPI --output /tmp/acpi-report.json
@@ -44,9 +44,9 @@ def main():
         parser.error(f"iasl not found: {args.iasl}")
 
     aml_files = sorted(p for p in root.rglob("*")
-                       if p.is_file() and p.suffix.lower() == ".aml")
+                       if p.is_file() and p.suffix.lower() in {".aml", ".dat"})
     if not aml_files:
-        parser.error(f"No .aml files found under {root}")
+        parser.error(f"No .aml/.dat ACPI table files found under {root}")
 
     temporary = None
     if args.dsl_dir:
