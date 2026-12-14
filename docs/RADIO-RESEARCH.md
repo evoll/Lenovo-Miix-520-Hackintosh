@@ -14,6 +14,16 @@ Only one Intel Wi-Fi kext should be active per boot. Do not combine with OCLP Mo
 
 **Important limitations:** AirDrop/AWDL and Instant Hotspot remain experimental. The upstream BE200 hardware throughput result is reported on macOS 26, not proof of those features on this Miix 520 or Sequoia. The installed card's actual PCI ID, subsystem ID, revision and antenna configuration must be captured before selecting a package.
 
+### Current Sequoia BE200 package (checked 2026-12-14)
+
+The upstream Releases API lists a non-prerelease **BE RC4 / Fix31** release, tag `FIX31-20261109`, published 2026-11-10. It provides separate Sequoia 15 and Tahoe 26 packages. The Sequoia release assets are:
+- `AirportItlwm-BE200-macOS15-Sequoia-20261109-Fix31-Release.zip` (daily-use build);
+- `AirportItlwm-BE200-macOS15-Sequoia-20261109-Fix31-Debug.zip` (diagnostics).
+
+The matching Sequoia Info.plist contains PCI match `0x272b8086` (Intel `8086:272B`, BE200) and other BE-family IDs. Its README specifies Sequoia 15.2–15.3 as Darwin `24.2.0`–`24.3.99` and Sequoia 15.4+ as Darwin `24.4.0`–`24.99.99`; enable only one Intel Wi-Fi kext at a time and do not combine it with OCLP Modern Wireless patches or IO80211/Skywalk replacements.
+
+The current upstream README reports its strongest BE200 hardware measurements on macOS 26.7.3/Tahoe, not this Miix 520 and not Sequoia. Thus this is a concrete Sequoia driver candidate with explicit BE200 matching, but it remains an **untested candidate** for this device. The 16 November 2026 all-Intel/Tahoe debug build is a test build, not the Sequoia package to select for this project. The upstream project still labels AirDrop/AWDL and Instant Hotspot experimental.
+
 ## Intel BE200 Bluetooth
 
 [OpenIntelWireless/IntelBluetoothFirmware](https://github.com/OpenIntelWireless/IntelBluetoothFirmware) release v2.4.0 explicitly adds BE200/BE202 support. The project documentation clarifies that IntelBluetoothFirmware uploads firmware and prepares the device; it does not implement the Bluetooth stack. Apple's Bluetooth stack handles pairing and services, with known limitations.
