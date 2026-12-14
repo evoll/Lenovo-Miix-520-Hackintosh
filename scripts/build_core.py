@@ -4,7 +4,7 @@ import argparse
 import plistlib
 import shutil
 from pathlib import Path
-from audit_efi import audit
+from audit_efi import audit, BINARY_DEVICE_PROPERTIES
 
 
 def dependency_order(oc, entries):
@@ -57,6 +57,32 @@ def dependency_order(oc, entries):
             loaded.add(records[i][1])
             remaining.remove(i)
     return ordered + disabled
+
+
+def normalize_hex_device_properties(config):
+    """Convert unambiguous '<hex bytes>' strings to plist Data in the candidate."""
+    changes = []
+    for device_path, properties in config.get("DeviceProperties", {}).get("Add", {}).items():
+        for key in BINARY_DEVICE_PROPERTIES:
+            if key not in properties:
+                continue
+            value = properties[key]
+            if isinstance(value, bytes):
+                continue
+            if not isinstance(value, str):
+                raise ValueError(
+                    f"{device_path}/{key}: expected Data or an unambiguous hex string"
+                )
+            normalized = value.strip().strip("<>").replace(" ", "").replace("\\n", "")
+            if not normalized or len(normalized) % 2 or any(
+                char not in "0123456789abcdefABCDEF" for char in normalized
+            ):
+                raise ValueError(
+                    f"{device_path}/{key}: cannot safely convert malformed value to Data"
+                )
+            properties[key] = bytes.fromhex(normalized)
+            changes.append(f"Converted {device_path}/{key} from hex string to plist Data")
+    return changes
 
 
 def main():
