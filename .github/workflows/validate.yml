@@ -1,7 +1,27 @@
 name: Validate project
 on:
   push:
+    paths:
+      - '.github/workflows/validate.yml'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'README.md'
+      - 'README_RU.md'
+      - 'COMPATIBILITY.md'
+      - 'ROADMAP.md'
+      - 'VERSION'
+      - 'docs/SOURCES.md'
   pull_request:
+    paths:
+      - '.github/workflows/validate.yml'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'README.md'
+      - 'README_RU.md'
+      - 'COMPATIBILITY.md'
+      - 'ROADMAP.md'
+      - 'VERSION'
+      - 'docs/SOURCES.md'
   workflow_dispatch:
 permissions:
   contents: read
