@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from audit_efi import active, version
+from audit_efi import active, version, audit
 from build_core import dependency_order, normalize_hex_device_properties
 
 
@@ -132,6 +132,24 @@ class BuildCoreTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "cannot safely convert"):
             normalize_hex_device_properties(config)
+
+
+    def test_audit_flags_framebuffer_data_stored_as_string(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            oc = root / "OC"
+            oc.mkdir()
+            config = {
+                "ACPI": {"Add": []},
+                "UEFI": {"Drivers": []},
+                "Kernel": {"Add": []},
+                "DeviceProperties": {
+                    "Add": {"GPU": {"framebuffer-con2-alldata": "<01020304>"}}
+                },
+            }
+            (oc / "config.plist").write_bytes(plistlib.dumps(config))
+            errors = audit(root, version("24.0.0"))
+            self.assertTrue(any("framebuffer-con2-alldata" in e and "expected plist Data" in e for e in errors))
 
 
 if __name__ == "__main__":
