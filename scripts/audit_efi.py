@@ -3,25 +3,45 @@ import argparse
 import plistlib
 from pathlib import Path
 
+BINARY_DEVICE_PROPERTIES = {
+    "AAPL,ig-platform-id", "device-id",
+    "framebuffer-con1-alldata", "framebuffer-con2-alldata",
+    "framebuffer-con1-enable", "framebuffer-con2-enable",
+    "framebuffer-fbmem", "framebuffer-stolenmem",
+    "framebuffer-patch-enable",
+}
+
+
 def version(s):
     return tuple(int(x) for x in s.split(".")) if s else ()
+
 
 def active(entry, target):
     return entry.get("Enabled", False) and (
         not entry.get("MinKernel") or version(entry["MinKernel"]) <= target
     ) and (not entry.get("MaxKernel") or target <= version(entry["MaxKernel"]))
 
+
 def audit(root, target):
     oc = root / "OC"
     cfg = plistlib.loads((oc / "config.plist").read_bytes())
     errors = []
     seen = set()
-    for section, key, folder in [("ACPI","Add","ACPI"),("UEFI","Drivers","Drivers")]:
+    for section, key, folder in [("ACPI", "Add", "ACPI"), ("UEFI", "Drivers", "Drivers")]:
         for entry in cfg[section][key]:
             if entry.get("Enabled"):
-                p = oc / folder / entry["Path"]
-                if not p.is_file():
-                    errors.append(f"Missing: {p}")
+                path = oc / folder / entry["Path"]
+                if not path.is_file():
+                    errors.append(f"Missing: {path}")
+
+    for device_path, properties in cfg.get("DeviceProperties", {}).get("Add", {}).items():
+        for key, value in properties.items():
+            if key in BINARY_DEVICE_PROPERTIES and not isinstance(value, bytes):
+                errors.append(
+                    f"DeviceProperties {device_path}/{key}: expected plist Data, "
+                    f"got {type(value).__name__}"
+                )
+
     for entry in cfg["Kernel"]["Add"]:
         if not active(entry, target):
             continue
@@ -45,6 +65,7 @@ def audit(root, target):
                 errors.append(f"{ident}: dependency absent or loaded later: {dep}")
         seen.add(ident)
     return errors
+
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
