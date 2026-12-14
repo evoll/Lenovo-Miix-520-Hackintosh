@@ -43,26 +43,30 @@ class AcpiInventoryTests(unittest.TestCase):
             source = base / "ACPI"
             source.mkdir()
             aml = source / "SSDT-TEST.aml"
+            dat = source / "DSDT-TEST.dat"
             payload = b"private-aml-fixture"
             aml.write_bytes(payload)
+            dat.write_bytes(b"private-dsdt-fixture")
             iasl = self.make_fake_iasl(base)
             output = base / "report.json"
             result = self.run_inventory(source, iasl, output)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(report["schema_version"], 1)
-            self.assertEqual(report["files_found"], 1)
-            self.assertEqual(report["files_decompiled"], 1)
-            self.assertEqual(report["files_decompile_exit_zero"], 1)
-            self.assertEqual(report["records"][0]["sha256"], hashlib.sha256(payload).hexdigest())
+            self.assertEqual(report["files_found"], 2)
+            self.assertEqual(report["files_decompiled"], 2)
+            self.assertEqual(report["files_decompile_exit_zero"], 2)
+            aml_record = next(item for item in report["records"] if item["file"] == "SSDT-TEST.aml")
+            self.assertEqual(aml_record["sha256"], hashlib.sha256(payload).hexdigest())
             self.assertEqual(aml.read_bytes(), payload)
+            self.assertEqual(dat.read_bytes(), b"private-dsdt-fixture")
 
     def test_nonzero_iasl_exit_is_not_reported_as_success(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             source = base / "ACPI"
             source.mkdir()
-            (source / "SSDT-TEST.aml").write_bytes(b"fixture")
+            (source / "SSDT-TEST.dat").write_bytes(b"fixture")
             iasl = self.make_fake_iasl(base)
             output = base / "report.json"
             env = os.environ.copy()
@@ -78,7 +82,7 @@ class AcpiInventoryTests(unittest.TestCase):
             base = Path(tmp)
             source = base / "ACPI"
             source.mkdir()
-            (source / "SSDT-TEST.aml").write_bytes(b"fixture")
+            (source / "SSDT-TEST.dat").write_bytes(b"fixture")
             iasl = self.make_fake_iasl(base)
             output = base / "report.json"
             output.write_text("keep", encoding="utf-8")
