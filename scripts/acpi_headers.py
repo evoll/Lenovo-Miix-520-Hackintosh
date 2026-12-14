@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 HEADER_SIZE = 36
-ALLOWED_SIGNATURES = {"DSDT", "SSDT"}
+AML_SIGNATURES = {"DSDT", "SSDT"}
 
 
 def parse_table(path):
@@ -20,13 +20,32 @@ def parse_table(path):
         "valid": True,
         "errors": [],
     }
-    if len(data) < HEADER_SIZE:
+    if len(data) < 8:
         record["valid"] = False
-        record["errors"].append(f"shorter than ACPI header ({HEADER_SIZE} bytes)")
+        record["errors"].append("shorter than ACPI table signature/length header (8 bytes)")
         return record
 
     signature = data[:4].decode("ascii", errors="replace")
     length = struct.unpack_from("<I", data, 4)[0]
+    record["signature"] = signature
+    record["declared_length"] = length
+    if signature == "FACS":
+        if length != len(data):
+            record["errors"].append(
+                f"FACS length {length} does not match file length {len(data)}"
+            )
+        if length < 64:
+            record["errors"].append("FACS length is smaller than the 64-byte standard structure")
+        record["valid"] = not record["errors"]
+        record["checksum_mod256"] = None
+        record["checksum"] = "not defined for FACS"
+        return record
+
+    if len(data) < HEADER_SIZE:
+        record["valid"] = False
+        record["errors"].append(f"shorter than standard ACPI header ({HEADER_SIZE} bytes)")
+        return record
+
     revision, checksum = data[8], data[9]
     oem_id = data[10:16].decode("ascii", errors="replace").rstrip("\x00 ")
     table_id = data[16:24].decode("ascii", errors="replace").rstrip("\x00 ")
@@ -46,8 +65,8 @@ def parse_table(path):
         "creator_id": creator_id,
         "creator_revision": creator_revision,
     })
-    if signature not in ALLOWED_SIGNATURES:
-        record["errors"].append(f"unexpected ACPI signature: {signature}")
+    if not signature.isascii() or not all(ch.isupper() or ch.isdigit() or ch == "_" for ch in signature):
+        record["errors"].append(f"invalid ACPI signature: {signature}")
     if length != len(data):
         record["errors"].append(
             f"header length {length} does not match file length {len(data)}"
@@ -65,7 +84,7 @@ def inventory(root):
     records = [parse_table(path) for path in paths]
     ids = Counter(
         (r.get("signature"), r.get("oem_id"), r.get("table_id"))
-        for r in records if r.get("signature") in ALLOWED_SIGNATURES
+        for r in records if r.get("signature") in AML_SIGNATURES
     )
     for record in records:
         key = (record.get("signature"), record.get("oem_id"), record.get("table_id"))
