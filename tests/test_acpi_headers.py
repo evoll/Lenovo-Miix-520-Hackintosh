@@ -79,6 +79,27 @@ class AcpiHeaderTests(unittest.TestCase):
             self.assertEqual(result["files_found"], 1)
             self.assertEqual(result["files_valid"], 1)
 
+
+    def test_standard_non_aml_acpi_table_is_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "facp.dat"
+            path.write_bytes(make_table(signature="FACP", table="FADT"))
+            result = parse_table(path)
+            self.assertTrue(result["valid"], result["errors"])
+            self.assertEqual(result["signature"], "FACP")
+
+    def test_facs_special_table_has_no_checksum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "facs.dat"
+            data = bytearray(64)
+            data[:4] = b"FACS"
+            struct.pack_into("<I", data, 4, 64)
+            path.write_bytes(data)
+            result = parse_table(path)
+            self.assertTrue(result["valid"], result["errors"])
+            self.assertIsNone(result["checksum_mod256"])
+            self.assertEqual(result["checksum"], "not defined for FACS")
+
     def test_short_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "short.aml"
