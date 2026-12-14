@@ -66,6 +66,23 @@ The following stable releases were checked through the upstream GitHub Releases 
 | [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X) | 2.4.2 | 3.0.0 | 2025-12-24 | Newer driver; only relevant if a supported Realtek NIC is actually present |
 | [IntelMausi](https://github.com/acidanthera/IntelMausi) | 1.0.8 | 1.0.8 | 2024-12-03 | Source version already current |
 
+## Cross-check against the pinned OCBoot Miix 520 Core
+
+The pinned OCBoot Miix 520 baseline already carries the same current stable core releases found in the official release APIs:
+- Lilu 1.7.2;
+- WhateverGreen 1.7.1;
+- AppleALC 1.9.8;
+- VirtualSMC 1.3.8;
+- NVMeFix 1.1.3;
+- RestrictEvents 1.1.6;
+- VoodooI2C 2.9.1.
+
+This supports using OCBoot as the modern Core starting point rather than independently assembling those core kexts. It does **not** make its device-specific ACPI, graphics, USB map or radio configuration transferable.
+
+Two important differences were verified directly in OCBoot's files:
+- Its `AirportItlwm-Sequoia.kext` is version 2.4.0 with `LSMinimumSystemVersion=15.2`, but its `IOPCIMatch` list does **not** contain BE200 ID `0x272b8086`. Do not mistake it for the BE200-specific Fix31 package. The separate Fix31 archive audited in [RADIO-RESEARCH.md](RADIO-RESEARCH.md) does contain that ID.
+- OCBoot includes `USBPorts.kext`, `USBToolBox.kext` and `UTBMap.kext`. These maps belong to its own tested unit and must not be copied to the i7-8550U target without confirming the actual USB controller and port layout.
+
 ## Migration policy
 
 1. Update the Acidanthera core kexts as a matched, reproducible set in a new private candidate; do not modify the source EFI.
