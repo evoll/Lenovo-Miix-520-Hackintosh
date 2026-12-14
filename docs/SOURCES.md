@@ -7,6 +7,7 @@ The following sources are **leads**, not proof of compatibility with this device
 - Current Dortania OpenCore Kaby Lake/Kaby Lake-R laptop guide, including UHD 620 `AAPL,ig-platform-id` and `device-id` values: https://dortania.github.io/OpenCore-Install-Guide/config-laptop.plist/kaby-lake.html
 - Additional UHD 620 framebuffer reference from the Clover laptop guide (not the primary OpenCore reference): https://github.com/dortania/clover-laptop-guide/blob/master/prepare-install-macos/display-configuration.md
 - Archived legacy Dortania Kaby Lake OpenCore guide: https://github.com/dortania/vanilla-laptop-guide-legacy/blob/master/OpenCore/config-laptop.plist/kaby-lake.md
+- Related ThinkPad X1 Tablet Gen 3 comparison (methodology only, hardware-specific AML not portable): [docs/THINKPAD-X1-TABLET-GEN3-COMPARISON.md](THINKPAD-X1-TABLET-GEN3-COMPARISON.md) ; https://github.com/Baio1977/Lenovo-ThinkPad-X1-Tablet-Gen3
 - OCBoot Miix 520 baseline profile and hardware limitations: https://ocboot.com/lenovo-miix-520-12ikb-hackintosh-efi/
 - OpenCore documentation and releases: https://dortania.github.io/OpenCore-Install-Guide/ ; https://github.com/acidanthera/OpenCorePkg/releases
 - BE200 driver investigation: https://github.com/Ersiter/Eric-AirportItlwm
