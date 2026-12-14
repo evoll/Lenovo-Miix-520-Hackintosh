@@ -73,7 +73,7 @@ def normalize_hex_device_properties(config):
                 raise ValueError(
                     f"{device_path}/{key}: expected Data or an unambiguous hex string"
                 )
-            normalized = value.strip().strip("<>").replace(" ", "").replace("\\n", "")
+            normalized = value.strip().strip("<>").replace(" ", "").replace("\n", "").replace("\t", "")
             if not normalized or len(normalized) % 2 or any(
                 char not in "0123456789abcdefABCDEF" for char in normalized
             ):
