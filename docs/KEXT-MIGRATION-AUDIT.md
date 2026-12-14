@@ -83,6 +83,18 @@ Two important differences were verified directly in OCBoot's files:
 - Its `AirportItlwm-Sequoia.kext` is version 2.4.0 with `LSMinimumSystemVersion=15.2`, but its `IOPCIMatch` list does **not** contain BE200 ID `0x272b8086`. Do not mistake it for the BE200-specific Fix31 package. The separate Fix31 archive audited in [RADIO-RESEARCH.md](RADIO-RESEARCH.md) does contain that ID.
 - OCBoot includes `USBPorts.kext`, `USBToolBox.kext` and `UTBMap.kext`. These maps belong to its own tested unit and must not be copied to the i7-8550U target without confirming the actual USB controller and port layout.
 
+### OCBoot's Sequoia-specific Kernel/Add profile
+
+The OCBoot config also provides a useful version-gated example:
+- `AirportItlwm-Sequoia.kext`: enabled for Darwin `24.0.0–24.99.99`; its Info.plist has `LSMinimumSystemVersion=15.2`. It still lacks PCI ID `0x272b8086`, so it is not suitable for this BE200.
+- `IntelBluetoothInjector.kext`: `MaxKernel=20.99.9`, so it is not loaded on Sequoia.
+- `IntelBluetoothFirmware.kext` and `BlueToolFixup.kext`: enabled for the newer OS profile; actual Bluetooth USB ID and behavior on the target remain unverified.
+- `VoodooI2C`, its nested Services/GPIO/Input plugins and `VoodooI2CHID`: enabled. Optional `VoodooI2CELAN`, AtmelMXT, FTE, Synaptics and VoodooRMI stacks are disabled in this profile.
+- `USBPorts.kext`: enabled; `USBToolBox.kext` disabled. This is a fixed map for the OCBoot unit, not a generic Miix 520 map.
+- `SimpleHDA.kext`: gated to Darwin `25.0.0+` (Tahoe); AppleALC remains the Sequoia audio path.
+
+This confirms that OS-specific Kernel/Add bounds matter: do not copy all entries with `Enabled=true` into a Sequoia config without applying `MinKernel`/`MaxKernel` and checking `LSMinimumSystemVersion`.
+
 ## Migration policy
 
 1. Update the Acidanthera core kexts as a matched, reproducible set in a new private candidate; do not modify the source EFI.
