@@ -56,24 +56,27 @@ class BuildCoreTests(unittest.TestCase):
             self.assertTrue(candidate["Kernel"]["Add"][0]["Enabled"])
 
 
-    def test_dependency_order_moves_plugins_before_parent(self):
+    def test_dependency_order_moves_nested_plugins_before_parent(self):
         with tempfile.TemporaryDirectory() as tmp:
             oc = Path(tmp)
             entries = []
             specs = [
                 ("VoodooI2C.kext", "com.alexandred.VoodooI2C",
                  ["com.alexandred.VoodooI2CServices", "org.coolstar.VoodooGPIO"]),
-                ("VoodooGPIO.kext", "org.coolstar.VoodooGPIO", []),
-                ("VoodooI2CServices.kext", "com.alexandred.VoodooI2CServices", []),
+                ("VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext",
+                 "org.coolstar.VoodooGPIO", []),
+                ("VoodooI2C.kext/Contents/PlugIns/VoodooI2CServices.kext",
+                 "com.alexandred.VoodooI2CServices", []),
             ]
             for name, ident, deps in specs:
-                bundle = oc / "Kexts" / name / "Contents"
-                bundle.mkdir(parents=True)
+                bundle = oc / "Kexts" / name
+                contents = bundle / "Contents"
+                contents.mkdir(parents=True)
                 info = {
                     "CFBundleIdentifier": ident,
                     "OSBundleLibraries": {dep: "1.0" for dep in deps},
                 }
-                (bundle / "Info.plist").write_bytes(plistlib.dumps(info))
+                (contents / "Info.plist").write_bytes(plistlib.dumps(info))
                 entries.append({
                     "Enabled": True,
                     "BundlePath": name,
@@ -82,7 +85,11 @@ class BuildCoreTests(unittest.TestCase):
             ordered = dependency_order(oc, entries)
             self.assertEqual(
                 [item["BundlePath"] for item in ordered],
-                ["VoodooGPIO.kext", "VoodooI2CServices.kext", "VoodooI2C.kext"],
+                [
+                    "VoodooI2C.kext/Contents/PlugIns/VoodooGPIO.kext",
+                    "VoodooI2C.kext/Contents/PlugIns/VoodooI2CServices.kext",
+                    "VoodooI2C.kext",
+                ],
             )
 
     def test_dependency_order_rejects_missing_enabled_dependency(self):
@@ -103,6 +110,28 @@ class BuildCoreTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not enabled/present"):
                 dependency_order(oc, entries)
 
+
+    def test_dependency_order_rejects_cycles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            oc = Path(tmp)
+            entries = []
+            for name, ident, dep in [
+                ("A.kext", "example.A", "example.B"),
+                ("B.kext", "example.B", "example.A"),
+            ]:
+                contents = oc / "Kexts" / name / "Contents"
+                contents.mkdir(parents=True)
+                (contents / "Info.plist").write_bytes(plistlib.dumps({
+                    "CFBundleIdentifier": ident,
+                    "OSBundleLibraries": {dep: "1.0"},
+                }))
+                entries.append({
+                    "Enabled": True,
+                    "BundlePath": name,
+                    "PlistPath": "Contents/Info.plist",
+                })
+            with self.assertRaisesRegex(ValueError, "dependency cycle"):
+                dependency_order(oc, entries)
 
     def test_hex_framebuffer_string_is_normalized_to_plist_data(self):
         config = {
