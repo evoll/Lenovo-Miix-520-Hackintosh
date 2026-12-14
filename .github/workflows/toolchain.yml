@@ -133,6 +133,42 @@ jobs:
           path: ${{ runner.temp }}/acpi-dsl/
           if-no-files-found: error
           retention-days: 7
+      - name: Decompile pinned OCBoot Miix 520 ACPI profile
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/ocboot"
+          git -C "$RUNNER_TEMP/ocboot" remote add origin https://github.com/ocboot/Lenovo-MIIX-Hackintosh-EFI.git
+          git -C "$RUNNER_TEMP/ocboot" fetch --depth 1 origin 4cba96a4a5b2bbef8577ae8ffff12e3340fd8aa9
+          git -C "$RUNNER_TEMP/ocboot" checkout --detach FETCH_HEAD
+          python3 - "$RUNNER_TEMP/ocboot/models/Lenovo-Miix-520-12IKB/EFI" "$RUNNER_TEMP/ocboot-acpi" <<'PY'
+          import pathlib, plistlib, shutil, sys
+          efi, output = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          config = plistlib.loads((efi / "OC" / "config.plist").read_bytes())
+          output.mkdir(parents=True, exist_ok=True)
+          enabled = [entry["Path"] for entry in config["ACPI"]["Add"] if entry.get("Enabled")]
+          for name in enabled:
+              source = efi / "OC" / "ACPI" / name
+              if not source.is_file():
+                  raise SystemExit(f"Missing enabled OCBoot ACPI table: {name}")
+              shutil.copy2(source, output / pathlib.Path(name).name)
+              print(f"Enabled OCBoot table: {name}")
+          print(f"OCBoot enabled ACPI tables copied: {len(enabled)}")
+          PY
+          python3 scripts/acpi_headers.py "$RUNNER_TEMP/ocboot-acpi" --output "$RUNNER_TEMP/ocboot-acpi-headers.json"
+          python3 scripts/acpi_inventory.py "$RUNNER_TEMP/ocboot-acpi" --output "$RUNNER_TEMP/ocboot-acpi-inventory.json" --dsl-dir "$RUNNER_TEMP/ocboot-acpi-dsl"
+          set +e
+          acpiexec -l -di -b "quit" "$RUNNER_TEMP/ocboot-acpi"/*.aml > "$RUNNER_TEMP/ocboot-acpiexec.log" 2>&1
+          ocboot_acpiexec_status=$?
+          set -e
+          echo "OCBoot SSDT-only acpiexec exit: $ocboot_acpiexec_status (no OEM DSDT supplied)"
+          grep -Ei 'AE_[A-Z_]+|ACPI Error|Error|Warning|already exists|duplicate|namespace' "$RUNNER_TEMP/ocboot-acpiexec.log" | head -120 || true
+      - name: Archive OCBoot ACPI decompilation
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocboot-miix520-acpi-dsl
+          path: ${{ runner.temp }}/ocboot-acpi-dsl/
+          if-no-files-found: error
+          retention-days: 7
       - name: Check Python scripts and unit tests
         run: |
           python3 -m compileall -q scripts tests
