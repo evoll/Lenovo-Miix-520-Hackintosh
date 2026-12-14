@@ -28,12 +28,13 @@ class AcpiHeaderTests(unittest.TestCase):
     def test_valid_table_header_and_checksum(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "SSDT-TEST.aml"
-            original = make_table()
+            original = make_table(oem="EVOLL\\0", table="TEST\\0\\0\\0\\0")
             path.write_bytes(original)
             result = parse_table(path)
             self.assertTrue(result["valid"], result["errors"])
             self.assertEqual(result["signature"], "SSDT")
             self.assertEqual(result["table_id"], "TEST")
+            self.assertEqual(result["oem_id"], "EVOLL")
             self.assertEqual(result["checksum_mod256"], 0)
 
     def test_invalid_checksum_is_detected(self):
@@ -68,6 +69,15 @@ class AcpiHeaderTests(unittest.TestCase):
                 any("duplicate ACPI" in e for e in record["errors"])
                 for record in result["records"]
             ))
+
+
+    def test_inventory_accepts_acpidump_dat_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "dsdt.dat").write_bytes(make_table(signature="DSDT", table="DSDT"))
+            result = inventory(root)
+            self.assertEqual(result["files_found"], 1)
+            self.assertEqual(result["files_valid"], 1)
 
     def test_short_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
