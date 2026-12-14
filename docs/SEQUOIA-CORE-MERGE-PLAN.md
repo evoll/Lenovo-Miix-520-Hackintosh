@@ -60,7 +60,7 @@ A private candidate was built from the actual owner Sonoma archive and the pinne
 - disabled all AirportItlwm and Intel Bluetooth entries pending the dedicated BE200 profile;
 - left both source trees unchanged.
 
-This is a **private static candidate only**. It has not yet been validated by matching `ocvalidate` against the merged config or booted on the physical tablet. The GitHub workflow is being extended to run the same merge against a synthetic owner fixture and validate it with OpenCore 1.0.8 `ocvalidate`; that CI result does not substitute for validating the private candidate itself.
+This is a **private static candidate only**. It has not yet been validated by matching `ocvalidate` against the merged config or booted on the physical tablet. The GitHub workflow ran the same merge against a synthetic owner fixture and validated the result with matching OpenCore 1.0.8 `ocvalidate` successfully (run `49265632099`). This validates the merge logic and schema shape; it does not substitute for validating the private candidate itself.
 
 ## Remaining blockers before a hardware boot test
 
