@@ -92,7 +92,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
-        handle.write("\\n")
+        handle.write("\n")
     print(f"Found {len(aml_files)} AML files; decompiled {report['files_decompiled']}.")
     print(f"Private inventory written to {args.output}")
     return 0 if report["files_decompiled"] == len(aml_files) else 2
