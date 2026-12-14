@@ -20,7 +20,7 @@ The upstream Releases API lists a non-prerelease **BE RC4 / Fix31** release, tag
 - `AirportItlwm-BE200-macOS15-Sequoia-20261109-Fix31-Release.zip` (daily-use build);
 - `AirportItlwm-BE200-macOS15-Sequoia-20261109-Fix31-Debug.zip` (diagnostics).
 
-The matching Sequoia Info.plist contains PCI match `0x272b8086` (Intel `8086:272B`, BE200) and other BE-family IDs. Its README specifies Sequoia 15.2–15.3 as Darwin `24.2.0`–`24.3.99` and Sequoia 15.4+ as Darwin `24.4.0`–`24.99.99`; enable only one Intel Wi-Fi kext at a time and do not combine it with OCLP Modern Wireless patches or IO80211/Skywalk replacements.
+The published ZIP was downloaded and checked in CI: archive integrity passed; it contains exactly one kext, `AirportItlwm-Sequoia-BE200.kext`, with `CFBundleVersion=2.4.0`. Its IOKit personality has 91 PCI matches and explicitly includes `0x272b8086` (Intel `8086:272B`, BE200). SHA-256 of the Release ZIP: `3951b1aba7d0b4c42ad24b80453165c9d40409920caf6b8737dd5ca7df5adb93`. Its README specifies Sequoia 15.2–15.3 as Darwin `24.2.0`–`24.3.99` and Sequoia 15.4+ as Darwin `24.4.0`–`24.99.99`; enable only one Intel Wi-Fi kext at a time and do not combine it with OCLP Modern Wireless patches or IO80211/Skywalk replacements.
 
 The current upstream README reports its strongest BE200 hardware measurements on macOS 26.7.3/Tahoe, not this Miix 520 and not Sequoia. Thus this is a concrete Sequoia driver candidate with explicit BE200 matching, but it remains an **untested candidate** for this device. The 16 November 2026 all-Intel/Tahoe debug build is a test build, not the Sequoia package to select for this project. The upstream project still labels AirDrop/AWDL and Instant Hotspot experimental.
 
