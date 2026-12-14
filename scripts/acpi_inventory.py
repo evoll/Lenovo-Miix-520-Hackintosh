@@ -16,6 +16,17 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+AML_SIGNATURES = {b"DSDT", b"SSDT"}
+
+
+def acpi_signature(path):
+    try:
+        with path.open("rb") as handle:
+            return handle.read(4)
+    except OSError:
+        return b""
+
+
 PATTERNS = {
     "definition_blocks": r"DefinitionBlock\s*\(",
     "external_declarations": r"^\s*External\s*\(",
@@ -43,10 +54,14 @@ def main():
     if not iasl:
         parser.error(f"iasl not found: {args.iasl}")
 
-    aml_files = sorted(p for p in root.rglob("*")
-                       if p.is_file() and p.suffix.lower() in {".aml", ".dat"})
+    aml_files = sorted(
+        p for p in root.rglob("*")
+        if p.is_file()
+        and p.suffix.lower() in {".aml", ".dat"}
+        and acpi_signature(p) in AML_SIGNATURES
+    )
     if not aml_files:
-        parser.error(f"No .aml/.dat ACPI table files found under {root}")
+        parser.error(f"No DSDT/SSDT .aml/.dat tables found under {root}")
 
     temporary = None
     if args.dsl_dir:
