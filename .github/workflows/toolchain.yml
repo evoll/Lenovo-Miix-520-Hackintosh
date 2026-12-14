@@ -36,6 +36,22 @@ jobs:
           git -C "$RUNNER_TEMP/louniss" fetch --depth 1 origin c4b4fa2c8604656404bf2dc5f80705397f4269d0
           git -C "$RUNNER_TEMP/louniss" checkout --detach FETCH_HEAD
           acpi="$RUNNER_TEMP/louniss/OC/ACPI"
+          python3 - "$RUNNER_TEMP/louniss" <<'PY'
+          import pathlib, plistlib, sys
+          sys.path.insert(0, "scripts")
+          from build_core import disable_duplicate_olarila_tables
+          root = pathlib.Path(sys.argv[1])
+          config_path = root / "OC" / "config.plist"
+          config = plistlib.loads(config_path.read_bytes())
+          changes = disable_duplicate_olarila_tables(root, config)
+          for change in changes:
+              print(change)
+          enabled = {entry["Path"]: entry["Enabled"] for entry in config["ACPI"]["Add"]}
+          assert enabled["SSDT-OLARILA-MOBILE.aml"] is True
+          assert enabled["SSDT-ALS0.aml"] is False
+          assert enabled["SSDT-USBX.aml"] is False
+          print("Exact public AML hashes accepted by candidate deduplication guard.")
+          PY
           test "$(find "$acpi" -maxdepth 1 -type f -name '*.aml' | wc -l)" -eq 7
           python3 scripts/acpi_headers.py "$acpi" --output "$RUNNER_TEMP/acpi-headers.json"
           decompile_status=0
