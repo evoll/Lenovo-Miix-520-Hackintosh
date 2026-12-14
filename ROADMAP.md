@@ -14,7 +14,8 @@
 - [x] Build an ephemeral Sequoia Core candidate from the pinned OCBoot baseline; matching OpenCore 1.0.8 ocvalidate passes in CI.
 - [x] Inventory active owner kext versions and identify current Sequoia migration candidates without changing the source EFI.
 - [ ] Build a private Sequoia kext set from current compatible releases; preserve device-specific input, audio and EC behavior.
-- [ ] Merge the owner's Sonoma hardware-specific configuration into Core; this is not yet done.
+- [x] Implement selective owner-to-Core merge and build a private candidate with owner iGPU/boot-args/SMBIOS settings; static audit reports zero findings.
+- [ ] Validate the merged candidate with matching OpenCore 1.0.8 `ocvalidate` and then on the physical tablet.
 - [ ] Validate config with matching `ocvalidate` and perform cold-boot tests.
 
 ## 0.2.0 — Core system
